@@ -53,7 +53,7 @@ export default function PlanToggle({ plans }: { plans: Plan[] }) {
   const [picked, setInterval] = useState<Interval>('month');
 
   // الأسعار تصل نصاً من الـ API ("0.00") — المقارنة بالأرقام
-  const paidPlans = plans.filter((p) => Number(p.monthlyPrice) > 0 && Number(p.yearlyPrice) > 0);
+  const paidPlans = plans.filter((p) => Number(p.monthlyPrice) > 0);
   // «موصى بها» = الخطة المدفوعة الوسطى (الخطة المجانية لا تُبرَز)
   const featuredId = paidPlans[Math.floor((paidPlans.length - 1) / 2)]?.id;
   // المدد المعروضة: المتاحة في خطة مدفوعة واحدة على الأقل (يوقفها الأدمن أو يتركها بلا سعر)

@@ -8,7 +8,7 @@ export interface Plan {
   name: string;
   currency: string;
   monthlyPrice: number;
-  yearlyPrice: number;
+  yearlyPrice: number | null;
   /** المدد المتاحة (مفعّلة عامةً ولها سعر) — يحسبها الـ API */
   intervals?: { interval: 'month' | 'quarter' | 'semester' | 'year' | 'biennial'; months: number; price: number; savingPercent: number }[];
   features?: {
