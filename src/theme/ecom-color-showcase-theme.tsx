@@ -1973,8 +1973,16 @@ export function Confirm({ store, token }: { store: any; token: string; domain?: 
             <p className="cs-attr-name">{t.summary}</p>
             <div className="cs-sum" style={{ marginTop: 0, background: '#fff', border: '1px solid var(--line)' }}>
               {d.order.items.map((it, i) => (
-                <div key={i}><span>{it.name}</span><b dir="ltr" style={{ flexShrink: 0 }}>× {it.quantity}</b></div>
+                <div key={i}>
+                  <span>{it.name} <small dir="ltr" style={{ color: 'var(--muted)' }}>× {it.quantity}</small></span>
+                  {it.price != null && <b style={{ flexShrink: 0 }}>{money(it.price)} {curOf(store)}</b>}
+                </div>
               ))}
+              <div><span style={{ color: 'var(--muted)' }}>{t.count}</span><b>{d.order.count}</b></div>
+              <div><span style={{ color: 'var(--muted)' }}>{t.subtotal}</span><b>{money(d.order.subtotal)} {curOf(store)}</b></div>
+              {!d.order.isDigital && (
+                <div><span style={{ color: 'var(--muted)' }}>{t.shipping}</span><b>{d.order.shipping > 0 ? `${money(d.order.shipping)} ${curOf(store)}` : t.freeShipping}</b></div>
+              )}
               <div className="cs-total"><span style={{ color: 'var(--ink)', fontWeight: 800 }}>{t.total}</span><b>{money(d.order.total)} {curOf(store)}</b></div>
             </div>
 

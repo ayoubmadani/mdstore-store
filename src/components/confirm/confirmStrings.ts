@@ -3,7 +3,8 @@
 export const STRINGS = {
   ar: {
     dir: 'rtl' as const,
-    title: 'تأكيد الطلب', hello: 'مرحباً {name} 👋', summary: 'ملخص طلبك', total: 'المبلغ الإجمالي', currency: 'دج',
+    title: 'تأكيد الطلب', hello: 'مرحباً {name} 👋', summary: 'ملخص طلبك', total: 'الإجمالي', currency: 'دج',
+    count: 'عدد المنتجات', subtotal: 'مجموع المنتجات', shipping: 'تكلفة التوصيل', freeShipping: 'مجاني',
     confirm: 'تأكيد الطلب', postpone: 'تأجيل الطلب', cancel: 'إلغاء الطلب',
     note: 'ملاحظة (اختياري)', notePh: 'مثال: اتصلوا بعد الساعة 5 مساءً',
     date: 'تاريخ الاستلام المناسب', reason: 'سبب الإلغاء', send: 'إرسال', back: 'رجوع',
@@ -25,6 +26,7 @@ export const STRINGS = {
   fr: {
     dir: 'ltr' as const,
     title: 'Confirmation de commande', hello: 'Bonjour {name} 👋', summary: 'Récapitulatif de votre commande', total: 'Total', currency: 'DA',
+    count: 'Nombre de produits', subtotal: 'Sous-total produits', shipping: 'Frais de livraison', freeShipping: 'Gratuite',
     confirm: 'Confirmer la commande', postpone: 'Reporter', cancel: 'Annuler la commande',
     note: 'Remarque (facultatif)', notePh: 'Ex : appelez après 17h',
     date: 'Date de réception souhaitée', reason: "Motif d'annulation", send: 'Envoyer', back: 'Retour',
@@ -46,6 +48,7 @@ export const STRINGS = {
   en: {
     dir: 'ltr' as const,
     title: 'Order confirmation', hello: 'Hello {name} 👋', summary: 'Your order', total: 'Total', currency: 'DZD',
+    count: 'Items', subtotal: 'Products subtotal', shipping: 'Delivery', freeShipping: 'Free',
     confirm: 'Confirm order', postpone: 'Postpone', cancel: 'Cancel order',
     note: 'Note (optional)', notePh: 'e.g. call after 5 pm',
     date: 'Preferred delivery date', reason: 'Reason for cancelling', send: 'Send', back: 'Back',

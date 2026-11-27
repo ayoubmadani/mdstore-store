@@ -17,8 +17,12 @@ export type ConfirmView = {
   store: { name: string; logo: string | null; phone: string | null; whatsapp: string | null };
   order: {
     customerName: string;
-    items: { name: string; quantity: number }[];
-    total: number;
+    items: { name: string; quantity: number; price: number | null }[];
+    count: number;     // عدد القطع
+    subtotal: number;  // مجموع المنتجات
+    shipping: number;  // تكلفة التوصيل
+    isDigital?: boolean;
+    total: number;     // الإجمالي = المنتجات + التوصيل
     status: string;
     postponedUntil: string | null;
     createdAt?: string;

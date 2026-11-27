@@ -24,6 +24,8 @@ export default function OrderConfirm({ token, store }: { token: string; store: S
 .mdc .mdc-items li{display:flex;justify-content:space-between;gap:12px;padding:8px 0;border-bottom:1px solid #f1f2f4;font-size:14px;line-height:1.5}
 .mdc .mdc-items li:last-child{border-bottom:0}
 .mdc .mdc-qty{color:#6b7280;flex-shrink:0}
+.mdc .mdc-line{display:flex;justify-content:space-between;gap:12px;font-size:14px;color:#4b5563}
+.mdc .mdc-line b{color:#111827}
 .mdc .mdc-total{display:flex;justify-content:space-between;border-top:1px solid #eef0f3;padding-top:12px;font-size:15px;font-weight:800}
 .mdc .mdc-banner{margin:0;padding:14px 16px;border-radius:16px;font-size:14px;font-weight:700;line-height:1.6}
 .mdc .mdc-ok{background:#ecfdf5;color:#065f46}
@@ -74,14 +76,19 @@ export default function OrderConfirm({ token, store }: { token: string; store: S
           <ul className="mdc-items">
             {order.items.map((it, i) => (
               <li key={i}>
-                <span>{it.name}</span>
-                <span className="mdc-qty" dir="ltr">× {it.quantity}</span>
+                <span>{it.name} <span className="mdc-qty" dir="ltr">× {it.quantity}</span></span>
+                {it.price != null && <b style={{ flexShrink: 0 }}>{c.money(it.price)}</b>}
               </li>
             ))}
           </ul>
+          <div className="mdc-line"><span>{t.count}</span><b>{order.count}</b></div>
+          <div className="mdc-line"><span>{t.subtotal}</span><b>{c.money(order.subtotal)}</b></div>
+          {!order.isDigital && (
+            <div className="mdc-line"><span>{t.shipping}</span><b>{order.shipping > 0 ? c.money(order.shipping) : t.freeShipping}</b></div>
+          )}
           <div className="mdc-total">
             <span>{t.total}</span>
-            <span dir="ltr">{c.money(order.total)}</span>
+            <span>{c.money(order.total)}</span>
           </div>
         </section>
 
