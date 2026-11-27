@@ -1975,7 +1975,7 @@ export function Confirm({ store, token }: { store: any; token: string; domain?: 
               {d.order.items.map((it, i) => (
                 <div key={i}><span>{it.name}</span><b dir="ltr" style={{ flexShrink: 0 }}>× {it.quantity}</b></div>
               ))}
-              <div className="cs-total"><span style={{ color: 'var(--ink)', fontWeight: 800 }}>{t.total}</span><b>{c.money(d.order.total)}</b></div>
+              <div className="cs-total"><span style={{ color: 'var(--ink)', fontWeight: 800 }}>{t.total}</span><b>{money(d.order.total)} {curOf(store)}</b></div>
             </div>
 
             {(c.doneText || c.statusText) && (

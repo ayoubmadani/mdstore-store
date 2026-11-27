@@ -122,7 +122,8 @@ export function useOrderConfirm({ token, store }: { token: string; store?: { lan
     loading: !data && !fatal,
     fatal,
     data,
-    money: (n: number) => `${Math.round(n).toString().replace(/\B(?=(\d{3})+(?!\d))/g, ' ')} ${t.currency}`,
+    // أرقام ملتصقة: المسافة داخل الرقم تقلبه في النص العربي (6 599 ← 599 6)
+    money: (n: number) => `${Math.round(n)} ${t.currency}`,
     mode, open, close,
     note, setNote,
     reason, setReason,
