@@ -25,5 +25,16 @@
   "trial_banner": "Essayez n'importe quel plan payant {days} jours gratuitement — sans paiement à l'avance",
   "trial_badge": "{days} jours gratuits",
   "feat_orders": "commandes / mois",
-  "feat_extra_order": "DA par commande en plus"
+  "feat_extra_order": "DA par commande en plus",
+  "iv_month": "Mensuel",
+  "iv_quarter": "3 mois",
+  "iv_semester": "6 mois",
+  "iv_year": "Annuel",
+  "iv_biennial": "2 ans",
+  "every_quarter": "3 mois",
+  "every_semester": "6 mois",
+  "every_year": "an",
+  "every_biennial": "2 ans",
+  "billed_period": "Payé {price} {currency} tous les {period}",
+  "not_offered": "Non disponible pour cette durée"
 }

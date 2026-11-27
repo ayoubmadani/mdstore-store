@@ -25,5 +25,16 @@
   "trial_banner": "Try any paid plan free for {days} days — no upfront payment",
   "trial_badge": "{days} days free",
   "feat_orders": "orders / month",
-  "feat_extra_order": "DA per extra order"
+  "feat_extra_order": "DA per extra order",
+  "iv_month": "Monthly",
+  "iv_quarter": "3 months",
+  "iv_semester": "6 months",
+  "iv_year": "Yearly",
+  "iv_biennial": "2 years",
+  "every_quarter": "3 months",
+  "every_semester": "6 months",
+  "every_year": "year",
+  "every_biennial": "2 years",
+  "billed_period": "Billed {price} {currency} every {period}",
+  "not_offered": "Not available for this period"
 }

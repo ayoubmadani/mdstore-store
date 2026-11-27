@@ -25,5 +25,16 @@
   "trial_banner": "جرّب أي خطة مدفوعة {days} أيام مجاناً — بدون دفع مسبق",
   "trial_badge": "{days} أيام مجاناً",
   "feat_orders": "طلب / شهر",
-  "feat_extra_order": "د.ج لكل طلب زائد"
+  "feat_extra_order": "د.ج لكل طلب زائد",
+  "iv_month": "شهري",
+  "iv_quarter": "3 أشهر",
+  "iv_semester": "6 أشهر",
+  "iv_year": "سنوي",
+  "iv_biennial": "سنتان",
+  "every_quarter": "3 أشهر",
+  "every_semester": "6 أشهر",
+  "every_year": "سنة",
+  "every_biennial": "سنتين",
+  "billed_period": "تُدفع {price} {currency} كل {period}",
+  "not_offered": "غير متاحة بهذه المدة"
 }

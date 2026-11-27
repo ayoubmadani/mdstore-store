@@ -5,7 +5,17 @@ import { useTranslations, useLocale } from 'next-intl';
 import { CheckCircle2, Zap, Store, Package, FileText, Bell, TrendingUp, Gift } from 'lucide-react';
 import type { Plan } from '@/lib/api';
 
-type Interval = 'month' | 'year';
+type Interval = 'month' | 'quarter' | 'semester' | 'year' | 'biennial';
+const ORDER: Interval[] = ['month', 'quarter', 'semester', 'year', 'biennial'];
+const MONTHS: Record<Interval, number> = { month: 1, quarter: 3, semester: 6, year: 12, biennial: 24 };
+
+// مدد الخطة من الـ API (plan.intervals)؛ ردّ قديم بلا intervals ← شهري وسنوي
+const entriesOf = (p: Plan) =>
+  p.intervals ?? [
+    { interval: 'month' as const, months: 1, price: Number(p.monthlyPrice), savingPercent: 0 },
+    { interval: 'year' as const, months: 12, price: Number(p.yearlyPrice), savingPercent: Number(p.monthlyPrice) > 0 ? Math.round((1 - Number(p.yearlyPrice) / (Number(p.monthlyPrice) * 12)) * 100) : 0 },
+  ];
+const entryOf = (p: Plan, iv: Interval) => entriesOf(p).find((e) => e.interval === iv);
 
 // التجربة المجانية: لكل خطة أيامها (trialDays يحددها الأدمن، 0 = بلا تجربة)
 const trialOf = (p: Plan) => Number((p as Plan & { trialDays?: number }).trialDays) || 0;
@@ -40,19 +50,16 @@ export default function PlanToggle({ plans }: { plans: Plan[] }) {
   const t = useTranslations('plans');
   const locale = useLocale();
   const isRtl = locale === 'ar';
-  const [interval, setInterval] = useState<Interval>('month');
+  const [picked, setInterval] = useState<Interval>('month');
 
   // الأسعار تصل نصاً من الـ API ("0.00") — المقارنة بالأرقام
   const paidPlans = plans.filter((p) => Number(p.monthlyPrice) > 0 && Number(p.yearlyPrice) > 0);
   // «موصى بها» = الخطة المدفوعة الوسطى (الخطة المجانية لا تُبرَز)
   const featuredId = paidPlans[Math.floor((paidPlans.length - 1) / 2)]?.id;
-  const avgSavings = paidPlans.length
-    ? Math.round(
-        (paidPlans.reduce((acc, p) => acc + (1 - Number(p.yearlyPrice) / (Number(p.monthlyPrice) * 12)), 0) /
-          paidPlans.length) *
-          100,
-      )
-    : 0;
+  // المدد المعروضة: المتاحة في خطة مدفوعة واحدة على الأقل (يوقفها الأدمن أو يتركها بلا سعر)
+  const periods = ORDER.filter((iv) => paidPlans.some((p) => entryOf(p, iv)));
+  const interval: Interval = periods.includes(picked) ? picked : periods[0] ?? 'month';
+  const bestSaving = (iv: Interval) => Math.max(0, ...paidPlans.map((p) => entryOf(p, iv)?.savingPercent ?? 0));
 
   return (
     <div dir={isRtl ? 'rtl' : 'ltr'}>
@@ -64,32 +71,25 @@ export default function PlanToggle({ plans }: { plans: Plan[] }) {
         </div>
       )}
       <div className="flex justify-center mb-10">
-        <div className="flex items-center gap-1 bg-gray-100 dark:bg-zinc-800 rounded-2xl p-1">
-          <button
-            onClick={() => setInterval('month')}
-            className={`px-5 py-2 text-sm font-bold rounded-xl transition-colors ${
-              interval === 'month'
-                ? 'bg-white dark:bg-zinc-700 text-gray-900 dark:text-white shadow-sm'
-                : 'text-gray-400 dark:text-zinc-500'
-            }`}
-          >
-            {t('monthly')}
-          </button>
-          <button
-            onClick={() => setInterval('year')}
-            className={`px-5 py-2 text-sm font-bold rounded-xl transition-colors flex items-center gap-2 ${
-              interval === 'year'
-                ? 'bg-white dark:bg-zinc-700 text-gray-900 dark:text-white shadow-sm'
-                : 'text-gray-400 dark:text-zinc-500'
-            }`}
-          >
-            {t('annual')}
-            {avgSavings > 0 && (
-              <span className="text-[10px] font-black bg-emerald-500 text-white px-2 py-0.5 rounded-full">
-                {t('save_up_to', { pct: avgSavings })}
-              </span>
-            )}
-          </button>
+        <div className="flex items-center gap-1 bg-gray-100 dark:bg-zinc-800 rounded-2xl p-1 max-w-full overflow-x-auto">
+          {periods.map((iv) => (
+            <button
+              key={iv}
+              onClick={() => setInterval(iv)}
+              className={`px-4 py-2 text-sm font-bold rounded-xl transition-colors flex items-center gap-2 whitespace-nowrap ${
+                interval === iv
+                  ? 'bg-white dark:bg-zinc-700 text-gray-900 dark:text-white shadow-sm'
+                  : 'text-gray-400 dark:text-zinc-500'
+              }`}
+            >
+              {t(`iv_${iv}`)}
+              {iv !== 'month' && bestSaving(iv) > 0 && (
+                <span className="text-[10px] font-black bg-emerald-500 text-white px-2 py-0.5 rounded-full">
+                  {t('save_up_to', { pct: bestSaving(iv) })}
+                </span>
+              )}
+            </button>
+          ))}
         </div>
       </div>
 
@@ -106,12 +106,11 @@ export default function PlanToggle({ plans }: { plans: Plan[] }) {
       >
         {plans.map((plan) => {
           const isFeatured = plan.id === featuredId;
-          // السنوي يُعرض بما يعادله شهرياً (12000/سنة ← 1000/شهر) مع سطر «تُدفع 12000 سنوياً»
-          const price = interval === 'year' ? Math.round(Number(plan.yearlyPrice) / 12) : Number(plan.monthlyPrice);
-          const savings =
-            Number(plan.monthlyPrice) > 0 && Number(plan.yearlyPrice) > 0
-              ? Math.round((1 - Number(plan.yearlyPrice) / (Number(plan.monthlyPrice) * 12)) * 100)
-              : 0;
+          // المدة الطويلة تُعرض بما يعادلها شهرياً (12000/سنة ← 1000/شهر) مع سطر «تُدفع 12000 كل سنة»
+          const entry = entryOf(plan, interval);
+          const total = entry?.price ?? 0;
+          const price = Math.round(total / MONTHS[interval]);
+          const savings = entry?.savingPercent ?? 0;
           const featureRows = buildFeatureRows(plan.features, t);
           const isFree = Number(plan.monthlyPrice) === 0 && Number(plan.yearlyPrice) === 0;
 
@@ -161,12 +160,15 @@ export default function PlanToggle({ plans }: { plans: Plan[] }) {
                   )}
                 </div>
 
-                {interval === 'year' && !isFree && (
+                {interval !== 'month' && !isFree && entry && (
                   <p className={`mt-1.5 text-xs font-medium ${isFeatured ? 'text-white/60 dark:text-zinc-500' : 'text-gray-400 dark:text-zinc-500'}`}>
-                    {t('billed_yearly', { price: Number(plan.yearlyPrice).toLocaleString(), currency: plan.currency })}
+                    {t('billed_period', { price: total.toLocaleString(), currency: plan.currency, period: t(`every_${interval}`) })}
                   </p>
                 )}
-                {interval === 'year' && savings > 0 && (
+                {!isFree && !entry && (
+                  <p className="mt-1.5 text-xs font-bold text-amber-500">{t('not_offered')}</p>
+                )}
+                {interval !== 'month' && savings > 0 && (
                   <p className="mt-2 text-[11px] font-bold text-emerald-500">{t('save_pct', { pct: savings })}</p>
                 )}
               </div>
