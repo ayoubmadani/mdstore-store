@@ -9,7 +9,7 @@ import DOMPurify from 'isomorphic-dompurify';
 import {
   ChevronDown, ChevronLeft, ChevronRight, AlertCircle, X, Phone, CheckCircle2, ArrowLeft, ArrowRight,
   Menu, Search, ShoppingCart, ShoppingBag, Minus, Plus, Trash2, Loader2, MapPin, Truck, Package,
-  Mail, MessageCircle, Download, User, Home as HomeIcon, Building2, Share2, Check, Banknote, PhoneCall, Tag, Sparkles,
+  Mail, MessageCircle, Download, User, Home as HomeIcon, Building2, Share2, Check, Banknote, PhoneCall, Tag, Sparkles, CalendarDays,
 } from 'lucide-react';
 // كل ما يحتاجه الثيم من المتجر يأتي من @mdstore/theme-kit — الثيم ملف واحد مستقل يُبنى ويُرفع من الـ API
 import {
@@ -17,6 +17,7 @@ import {
 } from '@mdstore/theme-kit';
 import { useBundleOrder, optionKind, optionImage, bundleProductImage, bundleLink, bundleStrings } from '@/components/bundles/useBundleOrder';
 import { boxLines, linesTotal, fitBoxes, piecesPerBox, valueAvailable, pieceVariantId, boxEntries, cartPieces, applyCartPieces, type Box } from '@/components/theme/orderPieces'; // منطق القطع مدمج داخل الثيم
+import { useOrderConfirm } from '@/components/confirm/useOrderConfirm'; // تأكيد الطلب من رسالة SMS — مدمج داخل الثيم
 const __k: any = __bk;
 
 
@@ -1944,6 +1945,120 @@ export function Success({ store, order }: { store: any; domain?: string; order: 
           })}
         </div>
         <Link href="/" className="cs-btn"><ShoppingBag size={17} /> {t.backToShop}</Link>
+      </div>
+    </div>
+  );
+}
+
+/* ═══════════ تأكيد الطلب (رابط رسالة SMS: /confirm/{token}) ═══════════
+   المنطق والنصوص من useOrderConfirm — هنا الشكل فقط بأسلوب الثيم */
+export function Confirm({ store, token }: { store: any; token: string; domain?: string }) {
+  const c = useOrderConfirm({ token, store });
+  const t = c.t;
+  const isRTL = t.dir === 'rtl';
+  const d = c.data;
+  const tone = c.mode === 'cancel' ? '#DC2626' : c.mode === 'postpone' ? '#D97706' : undefined;
+  return (
+    <div dir={t.dir}>
+      <div className="cs-page-head">
+        <h1>{t.title}</h1><i />
+        {d && <p style={{ color: 'var(--muted)', marginTop: '.9rem' }}>{t.hello.replace('{name}', d.order.customerName || '')}</p>}
+      </div>
+      <div className="cs-wrap" style={{ maxWidth: 620, padding: '2rem 1.25rem 4rem' }}>
+        {c.loading && <div style={{ display: 'flex', justifyContent: 'center', padding: '3rem 0' }}><Loader2 size={28} className="cs-spin" /></div>}
+        {c.fatal && <div className="cs-box" style={{ padding: '2rem 1.5rem', textAlign: 'center' }}><AlertCircle size={28} style={{ color: '#DC2626', marginBottom: '.6rem' }} /><p style={{ fontWeight: 700 }}>{c.fatal}</p></div>}
+
+        {d && (
+          <>
+            <p className="cs-attr-name">{t.summary}</p>
+            <div className="cs-sum" style={{ marginTop: 0, background: '#fff', border: '1px solid var(--line)' }}>
+              {d.order.items.map((it, i) => (
+                <div key={i}><span>{it.name}</span><b dir="ltr" style={{ flexShrink: 0 }}>× {it.quantity}</b></div>
+              ))}
+              <div className="cs-total"><span style={{ color: 'var(--ink)', fontWeight: 800 }}>{t.total}</span><b>{c.money(d.order.total)}</b></div>
+            </div>
+
+            {(c.doneText || c.statusText) && (
+              <div className="cs-box" style={{ padding: '1.1rem 1.25rem', display: 'flex', alignItems: 'center', gap: 12, marginBottom: '1.1rem' }}>
+                <span style={{ width: 40, height: 40, borderRadius: '50%', flexShrink: 0, display: 'flex', alignItems: 'center', justifyContent: 'center', background: '#D1FAE5', color: '#059669' }}><CheckCircle2 size={20} /></span>
+                <b style={{ fontSize: '.95rem', lineHeight: 1.6 }}>{c.doneText || c.statusText}</b>
+              </div>
+            )}
+
+            {d.canAct && !c.mode && (
+              <div style={{ display: 'flex', flexDirection: 'column', gap: '.7rem' }}>
+                <button className="cs-btn" style={{ padding: '1rem 1.25rem', fontSize: '1.02rem' }} onClick={() => c.open('confirm')}>
+                  <CheckCircle2 size={19} /> {t.confirm}
+                </button>
+                <div style={{ display: 'grid', gridTemplateColumns: '1fr 1fr', gap: '.7rem' }}>
+                  <button className="cs-btn ghost" onClick={() => c.open('postpone')}><CalendarDays size={17} /> {t.postpone}</button>
+                  <button className="cs-btn ghost" style={{ color: '#DC2626' }} onClick={() => c.open('cancel')}><X size={17} /> {t.cancel}</button>
+                </div>
+                {d.lastAction && <p style={{ fontSize: '.78rem', color: 'var(--muted)', textAlign: 'center' }}>{t.change}</p>}
+              </div>
+            )}
+
+            {d.canAct && c.mode && (
+              <div className="cs-box" style={{ padding: '1.4rem' }}>
+                <p style={{ fontWeight: 800, fontSize: '1.05rem', marginBottom: '1rem', color: tone }}>
+                  {c.mode === 'confirm' ? t.confirm : c.mode === 'postpone' ? t.postpone : t.cancel}
+                </p>
+
+                {c.mode === 'cancel' && (
+                  <div style={{ marginBottom: '1rem' }}>
+                    <p className="cs-attr-name">{t.reason}</p>
+                    <div style={{ display: 'flex', flexDirection: 'column', gap: '.5rem' }}>
+                      {d.cancelReasons.map((r) => {
+                        const on = c.reason === r;
+                        return (
+                          <button key={r} type="button" onClick={() => c.setReason(r)}
+                            style={{ display: 'flex', alignItems: 'center', gap: 10, padding: '.8rem 1rem', borderRadius: 12, cursor: 'pointer', fontFamily: 'inherit', fontSize: '.92rem', fontWeight: on ? 800 : 600, textAlign: isRTL ? 'right' : 'left', background: on ? '#FEF2F2' : '#fff', color: 'var(--ink)', border: `1.5px solid ${on ? '#F87171' : 'var(--line)'}` }}>
+                            <span style={{ width: 18, height: 18, borderRadius: '50%', flexShrink: 0, border: `2px solid ${on ? '#DC2626' : '#D1D5DB'}`, boxShadow: on ? 'inset 0 0 0 3px #fff' : 'none', background: on ? '#DC2626' : '#fff' }} />
+                            {t.reasons[r] ?? r}
+                          </button>
+                        );
+                      })}
+                    </div>
+                  </div>
+                )}
+
+                {c.mode === 'postpone' && (
+                  <div style={{ marginBottom: '1rem' }}>
+                    <FR label={t.date}>
+                      <input type="date" className="cs-input plain" value={c.date} min={c.dateMin} max={c.dateMax} onChange={(e) => c.setDate(e.target.value)} />
+                    </FR>
+                  </div>
+                )}
+
+                <div style={{ marginBottom: '1rem' }}>
+                  <FR label={t.note}>
+                    <textarea rows={2} maxLength={300} className="cs-input plain" value={c.note} onChange={(e) => c.setNote(e.target.value)} placeholder={t.notePh}
+                      style={{ height: 'auto', padding: '.8rem 1rem', resize: 'vertical' }} />
+                  </FR>
+                </div>
+
+                {c.error && <p className="cs-err" style={{ marginBottom: '.7rem' }}><AlertCircle size={13} />{c.error}</p>}
+
+                <div style={{ display: 'flex', gap: '.6rem' }}>
+                  <button className="cs-btn" disabled={c.sending} onClick={c.submit} style={tone ? { background: tone, color: '#fff' } : undefined}>
+                    {c.sending ? <Loader2 size={17} className="cs-spin" /> : t.send}
+                  </button>
+                  <button className="cs-btn ghost" style={{ width: 'auto', paddingInline: '1.4rem' }} onClick={c.close}>{t.back}</button>
+                </div>
+              </div>
+            )}
+
+            {(c.telHref || c.whatsappHref) && (
+              <div className="cs-box" style={{ padding: '1.25rem', marginTop: '1.25rem' }}>
+                <p className="cs-attr-name">{t.contact}</p>
+                <div style={{ display: 'flex', gap: '.6rem', flexWrap: 'wrap' }}>
+                  {c.telHref && <a href={c.telHref} className="cs-btn ghost" style={{ flex: 1 }}><Phone size={16} /> {t.call} <span dir="ltr">{d.store.phone}</span></a>}
+                  {c.whatsappHref && <a href={c.whatsappHref} target="_blank" rel="noreferrer" className="cs-btn" style={{ flex: 1, background: '#25D366', color: '#fff' }}><WhatsAppGlyph size={16} /> {t.whatsapp}</a>}
+                </div>
+              </div>
+            )}
+          </>
+        )}
       </div>
     </div>
   );
