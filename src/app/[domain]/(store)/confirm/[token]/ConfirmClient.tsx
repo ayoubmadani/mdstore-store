@@ -1,6 +1,7 @@
 'use client';
 
 import { useEffect, useMemo, useState } from 'react';
+import { useStore } from '@/Hook/store-provider';
 
 const API = process.env.NEXT_PUBLIC_API_URL || 'http://localhost:7000';
 
@@ -94,7 +95,12 @@ const waLink = (num: string) => {
   return `https://wa.me/${intl}`;
 };
 
-export default function ConfirmClient({ token, locale }: { token: string; locale: string }) {
+export default function ConfirmClient({ token }: { token: string }) {
+  // داخل ثيم المتجر: لغة المتجر ولونه
+  const { store: themeStore } = useStore() as { store: { language?: string; design?: { primaryColor?: string } } | null };
+  const lang = themeStore?.language ?? 'ar';
+  const locale = ['ar', 'fr', 'en'].includes(lang) ? lang : 'ar';
+  const primary = themeStore?.design?.primaryColor || '#059669';
   const t = T[(locale as keyof typeof T)] ?? T.ar;
   const dir = locale === 'ar' ? 'rtl' : 'ltr';
 
@@ -155,14 +161,14 @@ export default function ConfirmClient({ token, locale }: { token: string; locale
 
   if (fatal) {
     return (
-      <main dir={dir} className="min-h-screen bg-gray-50 flex items-center justify-center p-6">
+      <main dir={dir} className="py-16 px-4 flex justify-center">
         <p className={`${card} text-center text-gray-700 max-w-sm`}>{fatal}</p>
       </main>
     );
   }
   if (!data) {
     return (
-      <main className="min-h-screen bg-gray-50 flex items-center justify-center">
+      <main className="py-20 flex justify-center">
         <div className="h-8 w-8 rounded-full border-4 border-gray-200 border-t-gray-600 animate-spin" />
       </main>
     );
@@ -172,16 +178,8 @@ export default function ConfirmClient({ token, locale }: { token: string; locale
   const statusText = !data.canAct ? t.status[order.status] : null;
 
   return (
-    <main dir={dir} className="min-h-screen bg-gray-50 py-8 px-4">
+    <main dir={dir} className="py-8 px-4">
       <div className="max-w-md mx-auto space-y-4">
-        {/* المتجر */}
-        <div className="flex items-center gap-3">
-          {store.logo
-            ? <img src={store.logo} alt="" className="h-12 w-12 rounded-xl object-contain bg-white border border-gray-100" />
-            : <div className="h-12 w-12 rounded-xl bg-gray-900 text-white flex items-center justify-center text-xl font-black">{store.name.slice(0, 1)}</div>}
-          <p className="text-lg font-black text-gray-900">{store.name}</p>
-        </div>
-
         {/* الطلب */}
         <section className={card}>
           <p className="text-base font-black text-gray-900">{t.hello.replace('{name}', order.customerName || '')}</p>
@@ -206,7 +204,7 @@ export default function ConfirmClient({ token, locale }: { token: string; locale
         {/* القرار */}
         {data.canAct && !mode && (
           <section className="space-y-2">
-            <button onClick={() => { setMode('confirm'); setError(null); }} className="w-full py-4 rounded-2xl bg-emerald-600 hover:bg-emerald-700 text-white text-base font-black">
+            <button onClick={() => { setMode('confirm'); setError(null); }} style={{ backgroundColor: primary }} className="w-full py-4 rounded-2xl text-white text-base font-black hover:opacity-90">
               ✅ {t.confirm}
             </button>
             <div className="grid grid-cols-2 gap-2">
@@ -271,7 +269,8 @@ export default function ConfirmClient({ token, locale }: { token: string; locale
               <button
                 onClick={submit}
                 disabled={sending}
-                className={`flex-1 py-3 rounded-xl text-white font-black disabled:opacity-60 ${mode === 'cancel' ? 'bg-red-600' : mode === 'postpone' ? 'bg-amber-600' : 'bg-emerald-600'}`}
+                style={mode === 'confirm' ? { backgroundColor: primary } : undefined}
+                className={`flex-1 py-3 rounded-xl text-white font-black disabled:opacity-60 ${mode === 'cancel' ? 'bg-red-600' : mode === 'postpone' ? 'bg-amber-600' : ''}`}
               >
                 {sending ? '…' : t.send}
               </button>
@@ -301,7 +300,6 @@ export default function ConfirmClient({ token, locale }: { token: string; locale
           </section>
         )}
 
-        <p className="text-center text-[10px] text-gray-400">MD Store</p>
       </div>
     </main>
   );
