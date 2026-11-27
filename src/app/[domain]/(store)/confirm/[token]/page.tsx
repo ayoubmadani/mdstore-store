@@ -1,7 +1,7 @@
 import type { Metadata } from 'next'
 import ThemeRunner from '@/components/ThemeRunner'
 import OrderConfirm from '@/components/confirm/OrderConfirm'
-import { confirmStrings } from '@/components/confirm/useOrderConfirm'
+import { confirmStrings } from '@/components/confirm/confirmStrings'
 import { getStoreForRequest } from '@/lib/store-request'
 
 type Props = { params: Promise<{ domain: string; token: string }> }
