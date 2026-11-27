@@ -157,149 +157,157 @@ export default function ConfirmClient({ token }: { token: string }) {
     return t.done[done].replace('{date}', when);
   }, [done, data, locale, t]);
 
-  const card = 'bg-white rounded-2xl shadow-sm border border-gray-100 p-5';
+  // CSS خاص بالصفحة (بلا Tailwind): ثيمات المتاجر فيها reset عام (* { margin:0; padding:0 })
+  // يغلب أدوات Tailwind (هي داخل @layer) — هنا قواعد عادية بمحدِّد .mdc أقوى من *
+  const css = `
+.mdc{box-sizing:border-box;padding:24px 16px 40px;font-family:inherit;color:#111827}
+.mdc *{box-sizing:border-box}
+.mdc .mdc-wrap{max-width:460px;margin:0 auto;display:flex;flex-direction:column;gap:14px}
+.mdc .mdc-card{background:#fff;border:1px solid #eef0f3;border-radius:18px;padding:18px;box-shadow:0 1px 3px rgba(0,0,0,.05);display:flex;flex-direction:column;gap:10px}
+.mdc .mdc-hello{font-size:17px;font-weight:800;margin:0}
+.mdc .mdc-muted{font-size:12px;color:#6b7280;margin:0}
+.mdc .mdc-items{list-style:none;margin:0;padding:0}
+.mdc .mdc-items li{display:flex;justify-content:space-between;gap:12px;padding:8px 0;border-bottom:1px solid #f1f2f4;font-size:14px;line-height:1.5}
+.mdc .mdc-items li:last-child{border-bottom:0}
+.mdc .mdc-qty{color:#6b7280;flex-shrink:0}
+.mdc .mdc-total{display:flex;justify-content:space-between;border-top:1px solid #eef0f3;padding-top:12px;font-size:15px;font-weight:800}
+.mdc .mdc-banner{margin:0;padding:14px 16px;border-radius:16px;font-size:14px;font-weight:700;line-height:1.6}
+.mdc .mdc-ok{background:#ecfdf5;color:#065f46}
+.mdc .mdc-info{background:#f3f4f6;color:#1f2937}
+.mdc .mdc-btn{display:flex;align-items:center;justify-content:center;gap:6px;width:100%;border:0;border-radius:16px;padding:15px 12px;font-size:15px;font-weight:800;cursor:pointer;text-decoration:none;font-family:inherit;line-height:1.2}
+.mdc .mdc-btn:disabled{opacity:.6;cursor:default}
+.mdc .mdc-row{display:grid;grid-template-columns:1fr 1fr;gap:10px}
+.mdc .mdc-flex{display:flex;gap:10px}
+.mdc .mdc-confirm{color:#fff;font-size:17px;padding:17px 12px}
+.mdc .mdc-postpone{background:#fef3c7;color:#92400e}
+.mdc .mdc-cancel{background:#fff;color:#dc2626;border:1.5px solid #fecaca}
+.mdc .mdc-back{background:#f3f4f6;color:#374151;width:auto;padding:13px 20px}
+.mdc .mdc-dark{background:#111827;color:#fff;font-size:14px}
+.mdc .mdc-wa{background:#25D366;color:#fff;font-size:14px}
+.mdc .mdc-title{font-size:16px;font-weight:800;margin:0}
+.mdc .mdc-label{display:flex;flex-direction:column;gap:6px;font-size:12px;color:#6b7280}
+.mdc .mdc-input{width:100%;padding:12px;border:1px solid #e5e7eb;border-radius:12px;font-size:15px;color:#111827;background:#fff;font-family:inherit}
+.mdc .mdc-reason{display:flex;align-items:center;gap:10px;padding:12px;border:1px solid #e5e7eb;border-radius:12px;font-size:14px;cursor:pointer}
+.mdc .mdc-reason.on{border-color:#f87171;background:#fef2f2}
+.mdc .mdc-error{color:#dc2626;font-size:13px;margin:0}
+.mdc .mdc-hint{font-size:11px;color:#6b7280;text-align:center;margin:0}
+.mdc .mdc-spin{width:32px;height:32px;border-radius:50%;border:4px solid #e5e7eb;border-top-color:#4b5563;animation:mdcspin 1s linear infinite;margin:60px auto}
+@keyframes mdcspin{to{transform:rotate(360deg)}}
+`;
 
   if (fatal) {
     return (
-      <main dir={dir} className="py-16 px-4 flex justify-center">
-        <p className={`${card} text-center text-gray-700 max-w-sm`}>{fatal}</p>
+      <main dir={dir} className="mdc"><style>{css}</style>
+        <div className="mdc-wrap"><p className="mdc-banner mdc-info" style={{ textAlign: 'center' }}>{fatal}</p></div>
       </main>
     );
   }
   if (!data) {
-    return (
-      <main className="py-20 flex justify-center">
-        <div className="h-8 w-8 rounded-full border-4 border-gray-200 border-t-gray-600 animate-spin" />
-      </main>
-    );
+    return <main className="mdc"><style>{css}</style><div className="mdc-spin" /></main>;
   }
 
   const { store, order } = data;
   const statusText = !data.canAct ? t.status[order.status] : null;
 
   return (
-    <main dir={dir} className="py-8 px-4">
-      <div className="max-w-md mx-auto space-y-4">
+    <main dir={dir} className="mdc">
+      <style>{css}</style>
+      <div className="mdc-wrap">
         {/* الطلب */}
-        <section className={card}>
-          <p className="text-base font-black text-gray-900">{t.hello.replace('{name}', order.customerName || '')}</p>
-          <p className="text-xs text-gray-500 mt-1">{t.summary}</p>
-          <ul className="mt-3 divide-y divide-gray-100">
+        <section className="mdc-card">
+          <p className="mdc-hello">{t.hello.replace('{name}', order.customerName || '')}</p>
+          <p className="mdc-muted">{t.summary}</p>
+          <ul className="mdc-items">
             {order.items.map((it, i) => (
-              <li key={i} className="py-2 flex justify-between gap-3 text-sm">
-                <span className="text-gray-800">{it.name}</span>
-                <span className="text-gray-500 shrink-0" dir="ltr">× {it.quantity}</span>
+              <li key={i}>
+                <span>{it.name}</span>
+                <span className="mdc-qty" dir="ltr">× {it.quantity}</span>
               </li>
             ))}
           </ul>
-          <div className="mt-3 pt-3 border-t border-gray-100 flex justify-between text-sm font-black">
+          <div className="mdc-total">
             <span>{t.total}</span>
             <span dir="ltr">{fmtAmount(order.total)} {t.currency}</span>
           </div>
         </section>
 
-        {doneText && <p className="p-4 rounded-2xl bg-emerald-50 text-emerald-800 text-sm font-bold">{doneText}</p>}
-        {statusText && <p className="p-4 rounded-2xl bg-gray-100 text-gray-800 text-sm font-bold">{statusText}</p>}
+        {doneText && <p className="mdc-banner mdc-ok">{doneText}</p>}
+        {statusText && <p className="mdc-banner mdc-info">{statusText}</p>}
 
         {/* القرار */}
         {data.canAct && !mode && (
-          <section className="space-y-2">
-            <button onClick={() => { setMode('confirm'); setError(null); }} style={{ backgroundColor: primary }} className="w-full py-4 rounded-2xl text-white text-base font-black hover:opacity-90">
+          <>
+            <button className="mdc-btn mdc-confirm" style={{ backgroundColor: primary }} onClick={() => { setMode('confirm'); setError(null); }}>
               ✅ {t.confirm}
             </button>
-            <div className="grid grid-cols-2 gap-2">
-              <button onClick={() => { setMode('postpone'); setError(null); }} className="py-3 rounded-2xl bg-amber-100 text-amber-900 text-sm font-black">
-                📅 {t.postpone}
-              </button>
-              <button onClick={() => { setMode('cancel'); setError(null); }} className="py-3 rounded-2xl bg-white border border-red-200 text-red-600 text-sm font-black">
-                ✕ {t.cancel}
-              </button>
+            <div className="mdc-row">
+              <button className="mdc-btn mdc-postpone" onClick={() => { setMode('postpone'); setError(null); }}>📅 {t.postpone}</button>
+              <button className="mdc-btn mdc-cancel" onClick={() => { setMode('cancel'); setError(null); }}>✕ {t.cancel}</button>
             </div>
-            {data.lastAction && <p className="text-[11px] text-gray-500 text-center">{t.change}</p>}
-          </section>
+            {data.lastAction && <p className="mdc-hint">{t.change}</p>}
+          </>
         )}
 
         {data.canAct && mode && (
-          <section className={`${card} space-y-3`}>
-            <p className="font-black text-gray-900">
+          <section className="mdc-card">
+            <p className="mdc-title">
               {mode === 'confirm' ? `✅ ${t.confirm}` : mode === 'postpone' ? `📅 ${t.postpone}` : `✕ ${t.cancel}`}
             </p>
 
             {mode === 'cancel' && (
-              <fieldset className="space-y-2">
-                <legend className="text-xs text-gray-500 mb-1">{t.reason}</legend>
+              <div className="mdc-label">
+                {t.reason}
                 {data.cancelReasons.map((r) => (
-                  <label key={r} className={`flex items-center gap-2 p-3 rounded-xl border text-sm cursor-pointer ${reason === r ? 'border-red-400 bg-red-50' : 'border-gray-200'}`}>
+                  <label key={r} className={`mdc-reason${reason === r ? ' on' : ''}`}>
                     <input type="radio" name="reason" value={r} checked={reason === r} onChange={() => setReason(r)} />
                     {(t.reasons as Record<string, string>)[r] ?? r}
                   </label>
                 ))}
-              </fieldset>
+              </div>
             )}
 
             {mode === 'postpone' && (
-              <label className="block text-xs text-gray-500">
+              <label className="mdc-label">
                 {t.date}
-                <input
-                  type="date"
-                  value={date}
-                  min={isoDay(1)}
-                  max={isoDay(30)}
-                  onChange={(e) => setDate(e.target.value)}
-                  className="mt-1 w-full p-3 rounded-xl border border-gray-200 text-base text-gray-900"
-                />
+                <input type="date" className="mdc-input" value={date} min={isoDay(1)} max={isoDay(30)} onChange={(e) => setDate(e.target.value)} />
               </label>
             )}
 
-            <label className="block text-xs text-gray-500">
+            <label className="mdc-label">
               {t.note}
-              <textarea
-                value={note}
-                onChange={(e) => setNote(e.target.value)}
-                maxLength={300}
-                rows={2}
-                placeholder={t.notePh}
-                className="mt-1 w-full p-3 rounded-xl border border-gray-200 text-sm text-gray-900"
-              />
+              <textarea className="mdc-input" value={note} onChange={(e) => setNote(e.target.value)} maxLength={300} rows={2} placeholder={t.notePh} />
             </label>
 
-            {error && <p className="text-sm text-red-600">{error}</p>}
+            {error && <p className="mdc-error">{error}</p>}
 
-            <div className="flex gap-2">
+            <div className="mdc-flex">
               <button
+                className="mdc-btn"
                 onClick={submit}
                 disabled={sending}
-                style={mode === 'confirm' ? { backgroundColor: primary } : undefined}
-                className={`flex-1 py-3 rounded-xl text-white font-black disabled:opacity-60 ${mode === 'cancel' ? 'bg-red-600' : mode === 'postpone' ? 'bg-amber-600' : ''}`}
+                style={{ color: '#fff', backgroundColor: mode === 'cancel' ? '#dc2626' : mode === 'postpone' ? '#d97706' : primary }}
               >
                 {sending ? '…' : t.send}
               </button>
-              <button onClick={() => { setMode(null); setError(null); }} className="px-5 py-3 rounded-xl bg-gray-100 text-gray-700 font-bold">
-                {t.back}
-              </button>
+              <button className="mdc-btn mdc-back" onClick={() => { setMode(null); setError(null); }}>{t.back}</button>
             </div>
           </section>
         )}
 
         {/* الاستفسار */}
         {(store.phone || store.whatsapp) && (
-          <section className={`${card} space-y-3`}>
-            <p className="text-sm font-black text-gray-900">{t.contact}</p>
-            <div className="flex gap-2">
+          <section className="mdc-card">
+            <p className="mdc-title" style={{ fontSize: 14 }}>{t.contact}</p>
+            <div className="mdc-flex">
               {store.phone && (
-                <a href={`tel:${store.phone}`} className="flex-1 py-3 rounded-xl bg-gray-900 text-white text-sm font-black text-center">
-                  📞 {t.call} <span dir="ltr">{store.phone}</span>
-                </a>
+                <a className="mdc-btn mdc-dark" href={`tel:${store.phone}`}>📞 {t.call} <span dir="ltr">{store.phone}</span></a>
               )}
               {store.whatsapp && (
-                <a href={waLink(store.whatsapp)} target="_blank" rel="noreferrer" className="flex-1 py-3 rounded-xl bg-[#25D366] text-white text-sm font-black text-center">
-                  {t.whatsapp}
-                </a>
+                <a className="mdc-btn mdc-wa" href={waLink(store.whatsapp)} target="_blank" rel="noreferrer">{t.whatsapp}</a>
               )}
             </div>
           </section>
         )}
-
       </div>
     </main>
   );
