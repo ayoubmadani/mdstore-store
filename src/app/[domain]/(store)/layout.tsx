@@ -5,6 +5,7 @@ import { getStoreForRequest as getStoreCached } from '@/lib/store-request'
 import ProductClient from './product/[id]/ProductClient'
 import { StoreProvider } from '@/Hook/store-provider'
 import CustomerTracker from '@/components/CustomerTracker'
+import GaAutoEvents from '@/components/GaAutoEvents'
 import AddShow from '@/components/addShow'
 import ThemeRunner from '@/components/ThemeRunner'
 import BuilderPageRenderer from '@/components/builderPages/BuilderPageRenderer'
@@ -90,6 +91,7 @@ export default async function DomainLayout({ children, params }: LayoutProps) {
       <StoreProvider store={store} theme={store.theme?.slug || 'default'}>
         <div dir={(page.settings?.language || 'ar') === 'ar' ? 'rtl' : 'ltr'}>
           <CustomerTracker pixels={page.pixels ?? []} pageType="landing_page" landingPageId={page.id} productId={page.productId} />
+          <GaAutoEvents />
           <DedicatedPageSwitch
             page={<BuilderPageRenderer page={page} lpDomain={domain} dedicated store={store} />}
             success={children}
@@ -112,6 +114,7 @@ export default async function DomainLayout({ children, params }: LayoutProps) {
             {productPixels.length
               ? <CustomerTracker pixels={productPixels} pageType="product" productId={product.id} />
               : <CustomerTracker pixels={store.pixels ?? []} />}
+            <GaAutoEvents />
             {/* مثل صفحة الهبوط: غلاف الثيم (خلفيته وتنسيقه) بلا رأس المتجر وتذييله (كل ما بجانب <main>)،
                 وطلب مباشر فقط: السلة تُعامل كأنها معطّلة فيظهر نموذج الطلب مباشرة (بلا «أضف إلى السلة» ولا «اطلب الآن») */}
             <style>{BARE_CSS}</style>
@@ -136,6 +139,7 @@ export default async function DomainLayout({ children, params }: LayoutProps) {
       <AddShow storeId={store.id} />
       <div dir={dir}>
         <CustomerTracker pixels={store.pixels ?? []} />
+        <GaAutoEvents />
         <ThemeRunner bundleUrl={bundleUrl} exportName="default" themeProps={{ store, domain }}>
           {children}
         </ThemeRunner>
