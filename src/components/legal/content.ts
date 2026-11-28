@@ -9,7 +9,7 @@ const EMAIL = 'ayoubmd197@gmail.com';
 const privacy: Record<LegalLocale, string> = {
   ar: `# سياسة الخصوصية — MdStore
 
-آخر تحديث: ٢٥ أكتوبر ٢٠٢٦
+آخر تحديث: ٢٨ نوفمبر ٢٠٢٦
 
 ## ١. من نحن
 MdStore منصة لإنشاء المتاجر الإلكترونية للتجار في الجزائر، متاحة على الموقع mdstore.top. نحن المسؤولون عن معالجة البيانات المذكورة في هذه السياسة، وفقا للقانون الجزائري رقم ١٨-٠٧ المتعلق بحماية الأشخاص الطبيعيين في مجال معالجة المعطيات ذات الطابع الشخصي.
@@ -45,6 +45,18 @@ MdStore منصة لإنشاء المتاجر الإلكترونية للتجار
 
 الغرض الوحيد من ذلك قياس نتائج إعلانات التاجر. لا نرسل شيئا إلى بكسل تاجر لم يفعّل واجهة التحويلات.
 
+## ٤-ب. بيانات Google
+عندما يربط التاجر حسابه في Google بموافقته، نطلب فقط الصلاحيات التالية:
+- **Google Analytics (قراءة فقط، analytics.readonly):** نقرأ قائمة خصائص GA4 التي يملك التاجر الوصول إليها، ومعرّف القياس، وتقارير الزيارات المجمّعة (عدد الزوار، الجلسات، مصادر الزيارات، الصفحات، المدن، الأجهزة، وأحداث مسار الشراء). لا نعدّل أي شيء في حساب Analytics.
+- **Google Sheets (drive.file):** ننشئ جدولا واحدا باسم المتجر ونكتب فيه طلبات المتجر. لا نصل إلا إلى الملفات التي أنشأتها MdStore، ولا نرى أي ملف آخر في Drive.
+- **البريد الإلكتروني (openid، email):** لعرض الحساب المربوط للتاجر فقط.
+
+**الاستعمال:** تُستعمل هذه البيانات فقط لعرض التقارير للتاجر نفسه داخل لوحة تحكم MdStore ولمزامنة طلباته مع جدوله. لا نبيع بيانات Google، ولا ننقلها إلى أي طرف آخر، ولا نستعملها للإعلانات، ولا لتدريب نماذج الذكاء الاصطناعي، ولا يطّلع عليها أي شخص من فريقنا إلا بموافقة التاجر أو لأسباب أمنية أو قانونية.
+
+**الحفظ والحذف:** رمز الوصول محفوظ مشفرا (AES-256). تُحفظ التقارير في ذاكرة مؤقتة مدة ١٥ دقيقة فقط. عند إلغاء الربط من لوحة التحكم أو من https://myaccount.google.com/permissions نحذف الرموز فورا.
+
+استعمال MdStore للمعلومات المستلمة من واجهات Google ونقلها إلى أي تطبيق آخر يلتزم بـ سياسة بيانات المستخدمين لخدمات Google API (https://developers.google.com/terms/api-services-user-data-policy )، بما فيها متطلبات الاستعمال المحدود (Limited Use).
+
 ## ٥. حماية البيانات
 - رموز الوصول محفوظة مشفرة (AES-256) في قاعدة بيانات مؤمنة، ولا تُعرض أبدا بعد حفظها.
 - الوصول إلى البيانات محصور في الأنظمة التي تحتاجها لتقديم الخدمة.
@@ -62,7 +74,7 @@ https://mdstore.top/data-deletion
 
   fr: `# Politique de confidentialité — MdStore
 
-Dernière mise à jour : 25 octobre 2026
+Dernière mise à jour : 28 novembre 2026
 
 ## 1. Qui sommes-nous
 MdStore est une plateforme de création de boutiques en ligne pour les commerçants en Algérie, disponible sur mdstore.top. Nous sommes responsables du traitement des données décrites ici, conformément à la loi algérienne n° 18-07 relative à la protection des personnes physiques dans le traitement des données à caractère personnel.
@@ -98,6 +110,18 @@ Lorsque le commerçant active l'API Conversions pour son pixel, nous envoyons à
 
 Le seul but est de mesurer les résultats publicitaires du commerçant. Rien n'est envoyé au pixel d'un commerçant qui n'a pas activé l'API Conversions.
 
+## 4-b. Données Google
+Lorsque le commerçant connecte son compte Google, avec son accord, nous demandons uniquement :
+- **Google Analytics (lecture seule, analytics.readonly) :** la liste des propriétés GA4 auxquelles il a accès, l'ID de mesure et des rapports agrégés de trafic (visiteurs, sessions, sources, pages, villes, appareils et événements du parcours d'achat). Nous ne modifions rien dans son compte Analytics.
+- **Google Sheets (drive.file) :** nous créons une feuille au nom de la boutique et y écrivons ses commandes. Nous n'accédons qu'aux fichiers créés par MdStore, jamais aux autres fichiers de son Drive.
+- **E-mail (openid, email) :** uniquement pour afficher le compte connecté.
+
+**Utilisation :** ces données servent uniquement à afficher les rapports au commerçant lui-même dans le tableau de bord MdStore et à synchroniser ses commandes avec sa feuille. Nous ne vendons pas les données Google, ne les transférons à aucun tiers, ne les utilisons pas pour la publicité ni pour entraîner des modèles d'IA, et aucun membre de notre équipe ne les consulte sans l'accord du commerçant, sauf pour des raisons de sécurité ou d'obligation légale.
+
+**Conservation et suppression :** le jeton d'accès est stocké chiffré (AES-256). Les rapports sont mis en cache 15 minutes seulement. En cas de déconnexion depuis le tableau de bord ou depuis https://myaccount.google.com/permissions, les jetons sont supprimés immédiatement.
+
+L'utilisation et le transfert par MdStore des informations reçues des API Google respectent la Règle relative aux données utilisateur des services d'API Google (https://developers.google.com/terms/api-services-user-data-policy ), y compris les exigences d'utilisation limitée (Limited Use).
+
 ## 5. Sécurité
 - Les jetons d'accès sont stockés chiffrés (AES-256) dans une base de données sécurisée et ne sont jamais réaffichés après leur enregistrement.
 - L'accès aux données est limité aux systèmes nécessaires au service.
@@ -115,7 +139,7 @@ E-mail : ${EMAIL}`,
 
   en: `# Privacy Policy — MdStore
 
-Last updated: October 25, 2026
+Last updated: November 28, 2026
 
 ## 1. Who we are
 MdStore is a platform for creating online stores for merchants in Algeria, available at mdstore.top. We are responsible for processing the data described in this policy, in accordance with Algerian Law No. 18-07 on the protection of natural persons in the processing of personal data.
@@ -150,6 +174,18 @@ When a merchant enables the Conversions API for their pixel, we send three event
 - **Unhashed technical data, as required by Meta:** IP address, browser user agent, Meta cookie identifiers, page URL, and the order value and products.
 
 The only purpose is to measure the merchant's advertising results. Nothing is sent to the pixel of a merchant who has not enabled the Conversions API.
+
+## 4-b. Google data
+When a merchant connects their Google account, with their consent we request only:
+- **Google Analytics (read-only, analytics.readonly):** the list of GA4 properties they can access, the measurement ID, and aggregated traffic reports (visitors, sessions, traffic sources, pages, cities, devices and purchase-funnel events). We never change anything in their Analytics account.
+- **Google Sheets (drive.file):** we create one spreadsheet named after the store and write the store's orders into it. We can only access files created by MdStore, never any other file in their Drive.
+- **Email (openid, email):** only to show which account is connected.
+
+**Use:** this data is used only to show reports to the merchant themselves inside the MdStore dashboard and to sync their orders to their spreadsheet. We do not sell Google data, do not transfer it to any third party, do not use it for advertising or to train AI models, and no one on our team reads it unless the merchant agrees, or for security or legal reasons.
+
+**Storage and deletion:** access tokens are stored encrypted (AES-256). Reports are cached for 15 minutes only. When the merchant disconnects from the dashboard or at https://myaccount.google.com/permissions, we delete the tokens immediately.
+
+MdStore's use and transfer to any other app of information received from Google APIs will adhere to the Google API Services User Data Policy (https://developers.google.com/terms/api-services-user-data-policy ), including the Limited Use requirements.
 
 ## 5. Data protection
 - Access tokens are stored encrypted (AES-256) in a secured database and are never shown again after being saved.
