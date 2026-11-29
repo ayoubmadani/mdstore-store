@@ -89,7 +89,7 @@ export default function SiteNavbar() {
           <span className="text-xl font-black text-gray-800 dark:text-white tracking-tighter italic">Store</span>
         </Link>
 
-        <div className="hidden md:flex items-center gap-8">
+        <div className="hidden lg:flex items-center gap-8">
           {navLinks.map((item) => (
             <Link
               key={item}
@@ -101,7 +101,7 @@ export default function SiteNavbar() {
           ))}
         </div>
 
-        <div className="hidden md:flex items-center gap-3">
+        <div className="hidden lg:flex items-center gap-3">
           <button
             onClick={toggleTheme}
             aria-label={isDarkMode ? t('light_mode') : t('dark_mode')}
@@ -149,7 +149,7 @@ export default function SiteNavbar() {
 
         <button
           onClick={() => setIsMobileOpen(!isMobileOpen)}
-          className="md:hidden p-2.5 rounded-xl bg-gray-50 dark:bg-zinc-900 border border-gray-100 dark:border-zinc-800 text-gray-700 dark:text-gray-300 active:scale-95 transition-all"
+          className="lg:hidden p-2.5 rounded-xl bg-gray-50 dark:bg-zinc-900 border border-gray-100 dark:border-zinc-800 text-gray-700 dark:text-gray-300 active:scale-95 transition-all"
           aria-label="Toggle menu"
         >
           {isMobileOpen ? <X size={20} /> : <Menu size={20} />}
@@ -157,11 +157,11 @@ export default function SiteNavbar() {
       </nav>
 
       {isMobileOpen && (
-        <div className="md:hidden fixed inset-0 bg-black/40 backdrop-blur-sm z-40" onClick={closeMobileMenu} />
+        <div className="lg:hidden fixed inset-0 bg-black/40 backdrop-blur-sm z-40" onClick={closeMobileMenu} />
       )}
 
       <div
-        className={`md:hidden fixed top-20 left-0 right-0 bg-white dark:bg-zinc-950 border-b border-gray-100 dark:border-zinc-800 z-40 transition-all duration-300 ease-in-out shadow-2xl ${
+        className={`lg:hidden fixed top-20 left-0 right-0 bg-white dark:bg-zinc-950 border-b border-gray-100 dark:border-zinc-800 z-40 transition-all duration-300 ease-in-out shadow-2xl ${
           isMobileOpen ? 'opacity-100 translate-y-0 pointer-events-auto' : 'opacity-0 -translate-y-4 pointer-events-none'
         }`}
       >

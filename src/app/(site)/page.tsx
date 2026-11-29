@@ -39,8 +39,8 @@ export default async function HomePage() {
         <div className="pointer-events-none absolute bottom-0 end-0 w-[500px] h-[400px] rounded-full bg-purple-500/10 blur-[120px]" />
 
         <div className="container mx-auto px-6 relative z-10">
-          <div className="grid lg:grid-cols-[1fr_1.05fr] items-center gap-16 lg:gap-12">
-            <div className="text-center lg:text-start">
+          <div className="grid grid-cols-[minmax(0,1fr)] lg:grid-cols-[minmax(0,1fr)_minmax(0,1.05fr)] items-center gap-16 lg:gap-12">
+            <div className="min-w-0 text-center lg:text-start">
               <span className="inline-flex items-center gap-2 py-1.5 ps-1.5 pe-4 rounded-full border border-indigo-200/70 dark:border-indigo-500/20 bg-white/70 dark:bg-indigo-500/10 backdrop-blur text-indigo-700 dark:text-indigo-300 text-sm font-bold mb-7">
                 <span className="w-6 h-6 rounded-full bg-indigo-600 text-white flex items-center justify-center"><Rocket size={13} /></span>
                 {t('new_feature')}
@@ -78,7 +78,7 @@ export default async function HomePage() {
               </ul>
             </div>
 
-            <div className="relative px-6 sm:px-10 lg:px-0">
+            <div className="relative min-w-0 px-3 sm:px-10 lg:px-0">
               <HeroShowcase m={t.raw('hero_mock') as HeroMock} />
             </div>
           </div>

@@ -30,7 +30,7 @@ export default function HeroShowcase({ m }: { m: HeroMock }) {
   const label = { confirmed: m.st_confirmed, shipping: m.st_shipping, new: m.st_new, delivered: m.st_delivered };
 
   return (
-    <div className="relative mx-auto w-full max-w-[560px] select-none" aria-hidden="true">
+    <div className="relative mx-auto w-full min-w-0 max-w-[560px] select-none" aria-hidden="true">
       <style>{`
         @keyframes md-float { 0%,100% { transform: translateY(0) } 50% { transform: translateY(-8px) } }
         .md-float { animation: md-float 6s ease-in-out infinite }
@@ -51,9 +51,9 @@ export default function HeroShowcase({ m }: { m: HeroMock }) {
         <div className="p-4 sm:p-5 space-y-4">
           <p className="font-black text-gray-900 dark:text-white">{m.orders}</p>
 
-          <div className="grid grid-cols-3 gap-2">
+          <div className="grid grid-cols-[repeat(3,minmax(0,1fr))] gap-2">
             {[[m.today, '48'], [m.confirm_rate, '82%'], [m.delivered, '31']].map(([k, v]) => (
-              <div key={k} className="rounded-xl bg-gray-50 dark:bg-white/[0.03] border border-gray-100 dark:border-white/5 px-3 py-2">
+              <div key={k} className="min-w-0 rounded-xl bg-gray-50 dark:bg-white/[0.03] border border-gray-100 dark:border-white/5 px-3 py-2">
                 <p className="text-[10px] text-gray-400 truncate">{k}</p>
                 <p className="text-base font-black text-gray-900 dark:text-white" dir="ltr">{v}</p>
               </div>
