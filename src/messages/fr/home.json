@@ -7,6 +7,48 @@
     "hero_desc": "Une plateforme complète offrant tout ce dont vous avez besoin pour vendre vos produits en ligne facilement et en toute sécurité, avec un support continu.",
     "get_started": "Commencer Gratuitement",
     "learn_more": "En Savoir Plus",
+    "hero_point_delivery": "Sociétés de livraison intégrées",
+    "hero_point_sms": "Confirmation par SMS",
+    "hero_point_ads": "Pixels Facebook et TikTok",
+    "hero_mock": {
+        "orders": "Commandes",
+        "today": "Aujourd'hui",
+        "confirm_rate": "Taux de confirmation",
+        "delivered": "Livrées",
+        "tab_all": "Toutes",
+        "tab_confirmed": "Confirmées",
+        "tab_shipping": "En livraison",
+        "st_confirmed": "Confirmée",
+        "st_shipping": "En livraison",
+        "st_new": "Nouvelle",
+        "st_delivered": "Livrée",
+        "new_order": "Nouvelle commande",
+        "by_sms": "Confirmée par le client (SMS)",
+        "shipped": "Envoyée au livreur",
+        "product": "Montre connectée",
+        "name": "Nom complet",
+        "phone": "Téléphone",
+        "wilaya": "Wilaya",
+        "order_now": "Commander",
+        "rows": [
+            {
+                "name": "Amine Belkacem",
+                "city": "Alger"
+            },
+            {
+                "name": "Sara Hamdi",
+                "city": "Oran"
+            },
+            {
+                "name": "Yacine Merabet",
+                "city": "Sétif"
+            },
+            {
+                "name": "Nour El Houda",
+                "city": "Constantine"
+            }
+        ]
+    },
     "features_title": "Pourquoi Choisir Notre Plateforme ?",
     "feat1_title": "Configuration Facile",
     "feat1_desc": "Une interface simple qui vous permet de lancer votre boutique sans aucune expérience préalable en programmation.",

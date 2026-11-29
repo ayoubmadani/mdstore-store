@@ -7,6 +7,48 @@
     "hero_desc": "An all-in-one platform providing everything you need to sell your products online easily and securely, with ongoing support and endless features.",
     "get_started": "Start Free",
     "learn_more": "Learn More",
+    "hero_point_delivery": "Delivery companies built in",
+    "hero_point_sms": "SMS order confirmation",
+    "hero_point_ads": "Facebook & TikTok pixels",
+    "hero_mock": {
+        "orders": "Orders",
+        "today": "Today",
+        "confirm_rate": "Confirmation rate",
+        "delivered": "Delivered",
+        "tab_all": "All",
+        "tab_confirmed": "Confirmed",
+        "tab_shipping": "Shipping",
+        "st_confirmed": "Confirmed",
+        "st_shipping": "Shipping",
+        "st_new": "New",
+        "st_delivered": "Delivered",
+        "new_order": "New order",
+        "by_sms": "Confirmed by customer (SMS)",
+        "shipped": "Sent to delivery company",
+        "product": "Smart watch",
+        "name": "Full name",
+        "phone": "Phone number",
+        "wilaya": "Wilaya",
+        "order_now": "Order now",
+        "rows": [
+            {
+                "name": "Amine Belkacem",
+                "city": "Algiers"
+            },
+            {
+                "name": "Sara Hamdi",
+                "city": "Oran"
+            },
+            {
+                "name": "Yacine Merabet",
+                "city": "Setif"
+            },
+            {
+                "name": "Nour El Houda",
+                "city": "Constantine"
+            }
+        ]
+    },
     "features_title": "Why Choose Our Platform?",
     "feat1_title": "Easy Setup",
     "feat1_desc": "A simple interface that lets you launch your store without any prior coding experience.",
