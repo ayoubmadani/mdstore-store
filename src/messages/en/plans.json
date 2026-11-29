@@ -23,6 +23,8 @@
   "feat_notifications": "Instant Notifications",
   "billed_yearly": "Billed {price} {currency} yearly",
   "trial_banner": "Try any paid plan free for {days} days — no upfront payment",
+  "trial_banner_some": "Try {names} free for {days} days — no upfront payment",
+  "trial_banner_mixed": "Free trial on some plans — no upfront payment",
   "trial_badge": "{days} days free",
   "feat_orders": "orders / month",
   "feat_extra_order": "DA per extra order",

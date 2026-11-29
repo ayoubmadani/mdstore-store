@@ -59,14 +59,21 @@ export default function PlanToggle({ plans }: { plans: Plan[] }) {
   // المدد المعروضة: المتاحة في خطة مدفوعة واحدة على الأقل (يوقفها الأدمن أو يتركها بلا سعر)
   const periods = ORDER.filter((iv) => paidPlans.some((p) => entryOf(p, iv)));
   const interval: Interval = periods.includes(picked) ? picked : periods[0] ?? 'month';
+  // شريط التجربة: «أي خطة» فقط إذا كانت كل الخطط المدفوعة فيها نفس التجربة؛ وإلا نسمّي الخطط أو نقول «بعض الخطط»
+  const trialPlans = paidPlans.filter((p) => trialOf(p) > 0);
+  const trialDays = [...new Set(trialPlans.map(trialOf))];
+  const trialBanner = !trialPlans.length ? null
+    : trialDays.length > 1 ? t('trial_banner_mixed')
+    : trialPlans.length === paidPlans.length ? t('trial_banner', { days: trialDays[0] })
+    : t('trial_banner_some', { names: trialPlans.map((p) => p.name).join(isRtl ? '، ' : ', '), days: trialDays[0] });
   const bestSaving = (iv: Interval) => Math.max(0, ...paidPlans.map((p) => entryOf(p, iv)?.savingPercent ?? 0));
 
   return (
     <div dir={isRtl ? 'rtl' : 'ltr'}>
-      {paidPlans.some((p) => trialOf(p) > 0) && (
+      {trialBanner && (
         <div className="flex justify-center mb-5">
           <span className="inline-flex items-center gap-2 px-4 py-2 rounded-full bg-amber-50 dark:bg-amber-500/10 text-amber-700 dark:text-amber-400 text-sm font-bold">
-            <Gift size={16} className="shrink-0" /> {t('trial_banner', { days: Math.max(...paidPlans.map(trialOf)) })}
+            <Gift size={16} className="shrink-0" /> {trialBanner}
           </span>
         </div>
       )}

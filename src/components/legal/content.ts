@@ -4,7 +4,7 @@
 export type LegalLocale = 'ar' | 'fr' | 'en';
 export type LegalDocKey = 'privacy' | 'terms' | 'deletion';
 
-const EMAIL = 'ayoubmd197@gmail.com';
+const EMAIL = 'support@mdstore.top';
 
 const privacy: Record<LegalLocale, string> = {
   ar: `# سياسة الخصوصية — MdStore

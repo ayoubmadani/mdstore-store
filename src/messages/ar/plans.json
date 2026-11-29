@@ -23,6 +23,8 @@
   "feat_notifications": "إشعارات فورية",
   "billed_yearly": "تُدفع {price} {currency} سنوياً",
   "trial_banner": "جرّب أي خطة مدفوعة {days} أيام مجاناً — بدون دفع مسبق",
+  "trial_banner_some": "جرّب {names} مجاناً {days} أيام — بدون دفع مسبق",
+  "trial_banner_mixed": "تجربة مجانية على بعض الخطط — بدون دفع مسبق",
   "trial_badge": "{days} أيام مجاناً",
   "feat_orders": "طلب / شهر",
   "feat_extra_order": "د.ج لكل طلب زائد",
