@@ -30,17 +30,31 @@ export default function HeroShowcase({ m }: { m: HeroMock }) {
   const label = { confirmed: m.st_confirmed, shipping: m.st_shipping, new: m.st_new, delivered: m.st_delivered };
 
   return (
-    <div className="relative mx-auto w-full min-w-0 max-w-[560px] select-none" aria-hidden="true">
+    <div className="md-scene relative mx-auto w-full min-w-0 max-w-[560px] select-none" aria-hidden="true">
       <style>{`
         @keyframes md-float { 0%,100% { transform: translateY(0) } 50% { transform: translateY(-8px) } }
         .md-float { animation: md-float 6s ease-in-out infinite }
         .md-float-2 { animation: md-float 7s ease-in-out 1.2s infinite }
         .md-float-3 { animation: md-float 8s ease-in-out .6s infinite }
         @media (prefers-reduced-motion: reduce) { .md-float, .md-float-2, .md-float-3 { animation: none } }
+        /* عمق ثلاثي الأبعاد (حاسوب): اللوحة مائلة نحو النص وتتبع الفأرة؛ الطبقات تتحرك بمقادير مختلفة.
+           --mx/--my من HeroTilt. translate منفصل عن transform فلا يتعارض مع حركة الطفو. */
+        @media (min-width: 1024px) and (prefers-reduced-motion: no-preference) {
+          .md-scene { --side: 1; perspective: 1400px }
+          [dir="rtl"] .md-scene { --side: -1 }
+          .md-tilt {
+            transform: rotateY(calc(var(--side) * -9deg + var(--mx, 0) * 7deg)) rotateX(calc(5deg - var(--my, 0) * 6deg));
+            transition: transform .5s cubic-bezier(.2,.7,.2,1); transform-origin: center; will-change: transform;
+          }
+          .md-depth-1, .md-depth-2, .md-depth-3 { transition: translate .5s cubic-bezier(.2,.7,.2,1) }
+          .md-depth-1 { translate: calc(var(--mx, 0) * 14px) calc(var(--my, 0) * 10px) }
+          .md-depth-2 { translate: calc(var(--mx, 0) * 26px) calc(var(--my, 0) * 18px) }
+          .md-depth-3 { translate: calc(var(--mx, 0) * -20px) calc(var(--my, 0) * -14px) }
+        }
       `}</style>
 
       {/* ── نافذة لوحة التحكم ── */}
-      <div className="relative rounded-2xl border border-gray-200/80 dark:border-white/10 bg-white/90 dark:bg-zinc-900/90 backdrop-blur shadow-2xl shadow-indigo-500/10 dark:shadow-black/40 overflow-hidden">
+      <div className="md-tilt relative rounded-2xl border border-gray-200/80 dark:border-white/10 bg-white/90 dark:bg-zinc-900/90 backdrop-blur shadow-2xl shadow-indigo-500/10 dark:shadow-black/40 overflow-hidden">
         <div className="flex items-center gap-2 px-4 py-2.5 border-b border-gray-100 dark:border-white/5 bg-gray-50/80 dark:bg-white/[0.02]">
           <span className="flex gap-1.5" dir="ltr">
             <i className="w-2.5 h-2.5 rounded-full bg-rose-400/80" /><i className="w-2.5 h-2.5 rounded-full bg-amber-400/80" /><i className="w-2.5 h-2.5 rounded-full bg-emerald-400/80" />
@@ -89,7 +103,7 @@ export default function HeroShowcase({ m }: { m: HeroMock }) {
       </div>
 
       {/* ── الهاتف: صفحة منتج بنموذج الطلب ── */}
-      <div className="md-float-2 hidden lg:block absolute -bottom-24 -start-[118px] w-[150px] rounded-[1.75rem] border-[5px] border-gray-900 dark:border-zinc-700 bg-white dark:bg-zinc-950 shadow-2xl shadow-black/25 overflow-hidden">
+      <div className="md-float-2 md-depth-3 hidden lg:block absolute -bottom-24 -start-[118px] w-[150px] rounded-[1.75rem] border-[5px] border-gray-900 dark:border-zinc-700 bg-white dark:bg-zinc-950 shadow-2xl shadow-black/25 overflow-hidden">
         <div className="mx-auto mt-1.5 h-1 w-10 rounded-full bg-gray-300 dark:bg-zinc-700" />
         <div className="p-2.5 space-y-2">
           <div className="aspect-[4/3] rounded-xl bg-gradient-to-br from-violet-200 via-indigo-100 to-sky-100 dark:from-violet-600/40 dark:via-indigo-600/30 dark:to-sky-600/20 flex items-center justify-center">
@@ -107,7 +121,7 @@ export default function HeroShowcase({ m }: { m: HeroMock }) {
       </div>
 
       {/* ── إشعارات عائمة ── */}
-      <div className="md-float absolute -top-7 -start-3 sm:-start-8 flex items-center gap-2 rounded-xl bg-white dark:bg-zinc-900 border border-gray-200 dark:border-white/10 shadow-xl px-3 py-2">
+      <div className="md-float md-depth-2 absolute -top-7 -start-3 sm:-start-8 flex items-center gap-2 rounded-xl bg-white dark:bg-zinc-900 border border-gray-200 dark:border-white/10 shadow-xl px-3 py-2">
         <span className="w-7 h-7 rounded-lg bg-indigo-50 dark:bg-indigo-500/15 text-indigo-600 dark:text-indigo-300 flex items-center justify-center"><Bell size={14} /></span>
         <div>
           <p className="text-[10px] text-gray-400">{m.new_order}</p>
@@ -115,12 +129,12 @@ export default function HeroShowcase({ m }: { m: HeroMock }) {
         </div>
       </div>
 
-      <div className="md-float-3 absolute top-[11%] -end-3 sm:-end-10 flex items-center gap-2 rounded-xl bg-white dark:bg-zinc-900 border border-gray-200 dark:border-white/10 shadow-xl px-3 py-2">
+      <div className="md-float-3 md-depth-2 absolute top-[11%] -end-3 sm:-end-10 flex items-center gap-2 rounded-xl bg-white dark:bg-zinc-900 border border-gray-200 dark:border-white/10 shadow-xl px-3 py-2">
         <span className="w-7 h-7 rounded-lg bg-orange-50 dark:bg-orange-500/15 text-orange-500 flex items-center justify-center"><BadgeCheck size={14} /></span>
         <p className="text-[11px] font-bold text-gray-900 dark:text-white whitespace-nowrap">{m.by_sms}</p>
       </div>
 
-      <div className="md-float absolute -bottom-6 end-4 sm:end-10 flex items-center gap-2 rounded-xl bg-white dark:bg-zinc-900 border border-gray-200 dark:border-white/10 shadow-xl px-3 py-2">
+      <div className="md-float md-depth-1 absolute -bottom-6 end-4 sm:end-10 flex items-center gap-2 rounded-xl bg-white dark:bg-zinc-900 border border-gray-200 dark:border-white/10 shadow-xl px-3 py-2">
         <span className="w-7 h-7 rounded-lg bg-emerald-50 dark:bg-emerald-500/15 text-emerald-600 dark:text-emerald-400 flex items-center justify-center"><Truck size={14} /></span>
         <p className="text-[11px] font-bold text-gray-900 dark:text-white whitespace-nowrap">{m.shipped}</p>
       </div>
