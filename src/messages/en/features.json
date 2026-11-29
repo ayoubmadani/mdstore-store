@@ -1,6 +1,6 @@
 {
-    "meta_title": "All features: store, delivery, confirmation and stock",
-    "meta_description": "Online store, AI landing pages, 26 delivery companies, confirmation companies, stock, in-shop sales and net profit. Every MdStore feature on one page.",
+    "meta_title": "All features: store, delivery, SMS confirmation and stock",
+    "meta_description": "Online store, AI landing pages, 26 delivery companies, SMS order confirmation, stock, in-store sales and net profit report. Every MdStore feature on one page.",
     "badge": "Everything in the platform",
     "title": "Everything you need to sell,",
     "title_accent": "in one place",
@@ -89,22 +89,22 @@
                 "A colour and an alert on every order show the customer's history: new, trusted, returns often, duplicate",
                 "Works across all your stores together, not just one",
                 "Recognises the same number even when it is written differently",
-                "A duplicate order stays with you and is not sent to confirmation automatically",
+                "Duplicate orders are flagged in the list so you can handle them before shipping",
                 "A list of the numbers of customers who return often",
                 "The wilayas with the most returns, so you can decide where to sell"
             ]
         },
         {
             "id": "confirm",
-            "title": "Confirmation companies",
-            "desc": "Let a professional team call your customers.",
+            "title": "SMS order confirmation",
+            "desc": "Your customer confirms the order themselves, before you even call.",
             "items": [
-                "A directory of confirmation companies, searchable by name and wilaya",
-                "Send orders by hand or automatically",
-                "Preferred agents who take your orders first",
-                "You choose what is not sent automatically: duplicates, customers who return often",
-                "Take an order back from the company at any time",
-                "A full log for every order: who called and when"
+                "Automatic SMS to the customer on every order, sent from your phone's SIM via the MD SMS app",
+                "A confirmation link inside your store: confirm, cancel with a reason, or postpone to a chosen date",
+                "The confirmation page shows the order details: products, delivery and total",
+                "Message template with the customer's name, store and amount",
+                "Resend the message in one click",
+                "“Who confirmed”: the customer, you or a team member, with each one's delivery rate"
             ]
         },
         {
@@ -142,7 +142,7 @@
             "title": "Your real profit",
             "desc": "Not the sales figure, but what stays in your pocket.",
             "items": [
-                "Net profit after ads, purchase cost, delivery, returns and confirmation fees",
+                "Net profit after ads, purchase cost, delivery and returns",
                 "Ad cost per order",
                 "A warning when the ad costs more than the product's margin",
                 "Return rate",
@@ -156,6 +156,7 @@
             "desc": "Your ads know who really bought.",
             "items": [
                 "Facebook, TikTok and Google Analytics with no code",
+                "Google Analytics reports inside your dashboard: visitors, sources and purchase funnel",
                 "Conversions API: the event arrives even with ad blockers",
                 "A \"Purchase\" event when the order is confirmed, not only when the form is filled",
                 "Pixels on three levels: store, page, product",
