@@ -1,5 +1,8 @@
 'use client';
 // دوال المتجر وقت التشغيل (@mdstore/theme-kit) — مع بديل إن كان المتجر المنشور أقدم
+import { useOrderConfirm } from '@/components/confirm/useOrderConfirm'; // تأكيد الطلب من رسالة SMS — مدمج داخل الثيم
+import { Loader2 as CfLoader, AlertCircle as CfAlert, CheckCircle2 as CfCheck, CalendarDays as CfDate, X as CfX, Phone as CfPhone } from 'lucide-react';
+import { WhatsAppGlyph as CfWhatsApp } from '@/components/theme/storeContact';
 import * as __kit from '@mdstore/theme-kit';
 import { ProductAddons, addonsTotal, addonsLabel } from '@/components/theme/ProductAddons';
 
@@ -2493,4 +2496,128 @@ export function StaticPage({ staticPage, page, store }: any) {
   if (p === 'cookies') return <Cookies store={store} />;
   if (p === 'contact') return <Contact store={store} />;
   return <Privacy store={store} />;
+}
+
+/* ═══════════ تأكيد الطلب (رابط رسالة SMS: /confirm/{token}) ═══════════
+   المنطق والنصوص من useOrderConfirm — هنا الشكل فقط، بأسلوب هذا الثيم */
+export function Confirm({ store, token }: { store: any; token: string; domain?: string }) {
+  const c = useOrderConfirm({ token, store });
+  const t = c.t;
+  const isRTL = t.dir === 'rtl';
+  const d = c.data;
+  const inp = (err?: boolean): React.CSSProperties => ({ width: '100%', padding: '0.8rem 1rem', background: '#14181D', border: `1.5px solid ${err ? '#DC2626' : '#262E36'}`, borderRadius: 4, fontSize: '0.9rem', color: '#F2F4F6', outline: 'none', appearance: 'none' as any, fontFamily: 'inherit' });
+  const LINE = '#262E36', MUTE = '#98A2AC', INKC = '#F2F4F6', ACC = '#D9FF39', RAD = 4;
+  const box: React.CSSProperties = { background: '#14181D', border: '1.5px solid #262E36', borderTop: '3px solid #D9FF39', borderRadius: 4, padding: '1.1rem' };
+  const sum: React.CSSProperties = { background: '#0B0D10', border: '1.5px solid #262E36', borderRadius: 4, padding: '0.9rem 1rem', marginBottom: '1rem' };
+  const capS: React.CSSProperties = { margin: '0 0 12px', fontSize: '0.78rem', fontWeight: 800, letterSpacing: '0.06em', textTransform: 'uppercase', color: '#F2F4F6' };
+  const fld: React.CSSProperties = { ...(inp(false) as React.CSSProperties), width: '100%', boxSizing: 'border-box', colorScheme: 'dark' };
+  const btn: React.CSSProperties = { ...({ width: '100%', display: 'inline-flex', alignItems: 'center', justifyContent: 'center', background: '#D9FF39', color: '#0B0D10', fontWeight: 700, fontSize: '0.95rem', padding: '0.9rem 1.5rem', borderRadius: 4, border: 'none', cursor: 'pointer', fontFamily: 'inherit', opacity: c.sending ? 0.7 : 1 } as React.CSSProperties), width: '100%', cursor: 'pointer' };
+  const ghost = (color?: string): React.CSSProperties => ({ width: '100%', boxSizing: 'border-box', display: 'flex', alignItems: 'center', justifyContent: 'center', gap: 8, minHeight: 46, padding: '0.7rem 0.6rem', background: 'transparent', color: color || INKC, border: `1.5px solid ${LINE}`, borderRadius: RAD, fontFamily: 'inherit', fontSize: '0.88rem', fontWeight: 700, textDecoration: 'none', cursor: 'pointer' });
+  const inner: React.CSSProperties = { display: 'inline-flex', alignItems: 'center', justifyContent: 'center', gap: 8, width: '100%', color: 'inherit' };
+  const price = (n: number) => <bdi>{Math.round(Number(n) || 0).toLocaleString('en-US')} {store?.currency || t.currency}</bdi>;
+  const line = (l: React.ReactNode, v: React.ReactNode, strong?: boolean, key?: number) => (
+    <div key={key} style={{ display: 'flex', justifyContent: 'space-between', gap: 14, padding: strong ? '0.7rem 0 0.1rem' : '0.35rem 0', marginTop: strong ? 6 : 0, borderTop: strong ? `1px solid ${LINE}` : undefined, fontSize: strong ? '1.05rem' : '0.9rem', fontWeight: strong ? 800 : 500, color: strong ? INKC : MUTE }}>
+      <span style={{ minWidth: 0, overflowWrap: 'anywhere', color: 'inherit' }}>{l}</span><span style={{ flexShrink: 0, color: strong ? ACC : INKC }}>{v}</span>
+    </div>
+  );
+  const lab: React.CSSProperties = { display: 'block', marginBottom: 6, fontSize: '0.8rem', fontWeight: 700, color: MUTE };
+  const tone = c.mode === 'cancel' ? '#DC2626' : c.mode === 'postpone' ? '#B45309' : undefined;
+  const result = c.doneText || c.statusText;
+  return (
+    <div dir={t.dir} style={{}}>
+      <style>{'@keyframes cf-spin{to{transform:rotate(360deg)}}'}</style>
+      <div style={{ maxWidth: 620, margin: '0 auto', padding: '2.25rem 1.1rem 4rem', boxSizing: 'border-box' }}>
+        <div style={{ textAlign: 'center', marginBottom: '1.6rem' }}>
+          <h1 style={{ ...({ margin: '0 0 6px', fontSize: 'clamp(1.5rem, 4vw, 2.3rem)', fontWeight: 800, lineHeight: 1.3, color: '#F2F4F6' } as React.CSSProperties), margin: '0 0 8px' }}>{t.title}</h1>
+          {d && <p style={{ margin: 0, color: MUTE }}>{t.hello.replace('{name}', d.order.customerName || '')}</p>}
+        </div>
+
+        {c.loading && <div style={{ display: 'flex', justifyContent: 'center', padding: '3rem 0' }}><CfLoader size={28} style={{ color: ACC, animation: 'cf-spin 1s linear infinite' }} /></div>}
+        {c.fatal && (
+          <div role="alert" style={{ ...box, textAlign: 'center' }}>
+            <CfAlert size={28} style={{ color: '#DC2626', display: 'inline-block', marginBottom: 8 }} />
+            <p style={{ margin: 0, fontWeight: 700, color: INKC }}>{c.fatal}</p>
+          </div>
+        )}
+
+        {d && (
+          <>
+            <div style={{ ...sum, marginBottom: '1.1rem' }}>
+              <p style={{ ...capS, margin: '0 0 8px' }}>{t.summary}</p>
+              {d.order.items.map((it, i) => line(<>{it.name} <bdi dir="ltr">× {it.quantity}</bdi></>, it.price != null ? price(it.price) : null, false, i))}
+              {line(t.count, d.order.count)}
+              {line(t.subtotal, price(d.order.subtotal))}
+              {!d.order.isDigital && line(t.shipping, d.order.shipping > 0 ? price(d.order.shipping) : t.freeShipping)}
+              {line(t.total, price(d.order.total), true)}
+            </div>
+
+            {result && (
+              <div role="status" style={{ ...box, display: 'flex', alignItems: 'center', gap: 12, marginBottom: '1.1rem' }}>
+                <CfCheck size={26} style={{ color: '#059669', flexShrink: 0 }} />
+                <b style={{ lineHeight: 1.6, color: INKC }}>{result}</b>
+              </div>
+            )}
+
+            {d.canAct && !c.mode && (
+              <div style={{ display: 'flex', flexDirection: 'column', gap: 10 }}>
+                <button type="button" style={btn} onClick={() => c.open('confirm')}><span style={inner}><CfCheck size={18} /> {t.confirm}</span></button>
+                <div style={{ display: 'grid', gridTemplateColumns: 'minmax(0, 1fr) minmax(0, 1fr)', gap: 10 }}>
+                  <button type="button" style={ghost()} onClick={() => c.open('postpone')}><CfDate size={17} /> {t.postpone}</button>
+                  <button type="button" style={ghost('#F87171')} onClick={() => c.open('cancel')}><CfX size={17} /> {t.cancel}</button>
+                </div>
+                {d.lastAction && <p style={{ margin: 0, textAlign: 'center', fontSize: '0.78rem', color: MUTE }}>{t.change}</p>}
+              </div>
+            )}
+
+            {d.canAct && c.mode && (
+              <div style={box}>
+                <p style={{ ...capS, fontSize: '1.05rem' }}>{c.mode === 'confirm' ? t.confirm : c.mode === 'postpone' ? t.postpone : t.cancel}</p>
+                {c.mode === 'cancel' && (
+                  <div role="radiogroup" aria-label={t.reason} style={{ display: 'flex', flexDirection: 'column', gap: 8, marginBottom: 14 }}>
+                    <span style={{ ...lab, marginBottom: 0 }}>{t.reason}</span>
+                    {d.cancelReasons.map((r) => {
+                      const on = c.reason === r;
+                      return (
+                        <button key={r} type="button" role="radio" aria-checked={on} onClick={() => c.setReason(r)} style={{ ...ghost(), justifyContent: 'flex-start', textAlign: isRTL ? 'right' : 'left', padding: '0.75rem 0.9rem', borderColor: on ? '#DC2626' : LINE, fontWeight: on ? 800 : 600 }}>
+                          <span style={{ width: 16, height: 16, flexShrink: 0, boxSizing: 'border-box', borderRadius: '50%', border: on ? '5px solid #DC2626' : `2px solid ${LINE}` }} />
+                          {t.reasons[r] ?? r}
+                        </button>
+                      );
+                    })}
+                  </div>
+                )}
+                {c.mode === 'postpone' && (
+                  <div style={{ marginBottom: 14 }}>
+                    <label htmlFor="cf-date" style={lab}>{t.date}</label>
+                    <input id="cf-date" type="date" style={fld} value={c.date} min={c.dateMin} max={c.dateMax} onChange={(e) => c.setDate(e.target.value)} />
+                  </div>
+                )}
+                <div style={{ marginBottom: 14 }}>
+                  <label htmlFor="cf-note" style={lab}>{t.note}</label>
+                  <textarea id="cf-note" rows={2} maxLength={300} style={{ ...fld, height: 'auto', minHeight: 76, resize: 'vertical' }} value={c.note} onChange={(e) => c.setNote(e.target.value)} placeholder={t.notePh} />
+                </div>
+                {c.error && <p role="alert" style={{ display: 'flex', alignItems: 'center', gap: 6, margin: '0 0 10px', fontSize: '0.82rem', color: '#F87171' }}><CfAlert size={14} /> {c.error}</p>}
+                <div style={{ display: 'grid', gridTemplateColumns: 'minmax(0, 2fr) minmax(0, 1fr)', gap: 10 }}>
+                  <button type="button" disabled={c.sending} onClick={c.submit} style={{ ...btn, ...(tone ? { background: tone, color: '#fff', borderColor: tone } : {}), opacity: c.sending ? 0.7 : 1 }}>
+                    <span style={inner}>{c.sending ? <CfLoader size={18} style={{ animation: 'cf-spin 1s linear infinite' }} /> : t.send}</span>
+                  </button>
+                  <button type="button" style={ghost()} onClick={c.close}>{t.back}</button>
+                </div>
+              </div>
+            )}
+
+            {(c.telHref || c.whatsappHref) && (
+              <div style={{ ...box, marginTop: '1.1rem' }}>
+                <p style={capS}>{t.contact}</p>
+                <div style={{ display: 'flex', flexWrap: 'wrap', gap: 10 }}>
+                  {c.telHref && <a href={c.telHref} style={{ ...ghost(), flex: '1 1 190px', width: 'auto' }}><CfPhone size={16} /> {t.call} <bdi dir="ltr">{d.store.phone}</bdi></a>}
+                  {c.whatsappHref && <a href={c.whatsappHref} target="_blank" rel="noreferrer" style={{ ...ghost('#4ADE80'), flex: '1 1 190px', width: 'auto' }}><CfWhatsApp size={16} /> {t.whatsapp}</a>}
+                </div>
+              </div>
+            )}
+          </>
+        )}
+      </div>
+    </div>
+  );
 }
