@@ -1993,15 +1993,32 @@ export function Confirm({ store, token }: { store: any; token: string; domain?: 
               </div>
             )}
 
+            {(c.canNote || c.noteSent) && (
+              <div className="cs-box" style={{ padding: '1.25rem', marginBottom: '1.1rem' }}>
+                {c.noteSent ? <b role="status">{t.noteSent}</b> : (
+                  <>
+                    <div style={{ marginBottom: '.8rem' }}>
+                      <FR label={t.noteAsk}>
+                        <textarea rows={2} maxLength={300} className="cs-input plain" value={c.note} onChange={(e) => c.setNote(e.target.value)} placeholder={t.notePh} style={{ height: 'auto', padding: '.8rem 1rem', resize: 'vertical' }} />
+                      </FR>
+                    </div>
+                    {c.error && <p className="cs-err" style={{ marginBottom: '.7rem' }}><AlertCircle size={13} />{c.error}</p>}
+                    <button type="button" className="cs-btn ghost" disabled={c.sending || !c.note.trim()} onClick={c.sendNote}>{c.sending ? <Loader2 size={17} className="cs-spin" /> : t.noteSend}</button>
+                  </>
+                )}
+              </div>
+            )}
+
             {d.canAct && !c.mode && (
               <div style={{ display: 'flex', flexDirection: 'column', gap: '.7rem' }}>
-                <button className="cs-btn" style={{ padding: '1rem 1.25rem', fontSize: '1.02rem' }} onClick={() => c.open('confirm')}>
-                  <CheckCircle2 size={19} /> {t.confirm}
+                <button className="cs-btn" style={{ padding: '1rem 1.25rem', fontSize: '1.02rem' }} disabled={c.sending} onClick={c.confirmNow}>
+                  {c.sending ? <Loader2 size={19} className="cs-spin" /> : <CheckCircle2 size={19} />} {t.confirm}
                 </button>
                 <div style={{ display: 'grid', gridTemplateColumns: '1fr 1fr', gap: '.7rem' }}>
                   <button className="cs-btn ghost" onClick={() => c.open('postpone')}><CalendarDays size={17} /> {t.postpone}</button>
                   <button className="cs-btn ghost" style={{ color: '#DC2626' }} onClick={() => c.open('cancel')}><X size={17} /> {t.cancel}</button>
                 </div>
+                {c.error && <p className="cs-err" style={{ marginBottom: '.7rem' }}><AlertCircle size={13} />{c.error}</p>}
                 {d.lastAction && <p style={{ fontSize: '.78rem', color: 'var(--muted)', textAlign: 'center' }}>{t.change}</p>}
               </div>
             )}
@@ -2009,7 +2026,7 @@ export function Confirm({ store, token }: { store: any; token: string; domain?: 
             {d.canAct && c.mode && (
               <div className="cs-box" style={{ padding: '1.4rem' }}>
                 <p style={{ fontWeight: 800, fontSize: '1.05rem', marginBottom: '1rem', color: tone }}>
-                  {c.mode === 'confirm' ? t.confirm : c.mode === 'postpone' ? t.postpone : t.cancel}
+                  {c.mode === 'postpone' ? t.postpone : t.cancel}
                 </p>
 
                 {c.mode === 'cancel' && (

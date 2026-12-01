@@ -21,6 +21,7 @@ export const STRINGS = {
     change: 'يمكنك تغيير اختيارك ما دام الطلب لم يُعالَج.',
     contact: 'للاستفسار تواصل مع المتجر', call: 'اتصال', whatsapp: 'واتساب',
     expired: 'انتهت صلاحية هذا الرابط. تواصل مع المتجر مباشرة.', notFound: 'الرابط غير صحيح.', error: 'حدث خطأ، حاول مرة أخرى.',
+    noteAsk: 'هل تريد إضافة ملاحظة؟ (اختياري)', noteSend: 'إرسال الملاحظة', noteSent: 'وصلت ملاحظتك إلى المتجر، شكراً.',
     needReason: 'اختر سبب الإلغاء', needDate: 'اختر تاريخاً بين الغد و30 يوماً',
   },
   fr: {
@@ -43,6 +44,7 @@ export const STRINGS = {
     change: 'Vous pouvez changer votre choix tant que la commande n’est pas traitée.',
     contact: 'Une question ? Contactez la boutique', call: 'Appeler', whatsapp: 'WhatsApp',
     expired: 'Ce lien a expiré. Contactez la boutique.', notFound: 'Lien invalide.', error: 'Une erreur est survenue, réessayez.',
+    noteAsk: 'Souhaitez-vous ajouter une remarque ? (facultatif)', noteSend: 'Envoyer la remarque', noteSent: 'Votre remarque a été transmise à la boutique. Merci.',
     needReason: 'Choisissez un motif', needDate: 'Choisissez une date entre demain et 30 jours',
   },
   en: {
@@ -65,6 +67,7 @@ export const STRINGS = {
     change: 'You can change your choice until the order is processed.',
     contact: 'Questions? Contact the store', call: 'Call', whatsapp: 'WhatsApp',
     expired: 'This link has expired. Please contact the store.', notFound: 'Invalid link.', error: 'Something went wrong, try again.',
+    noteAsk: 'Would you like to add a note? (optional)', noteSend: 'Send note', noteSent: 'Your note was sent to the store. Thank you.',
     needReason: 'Choose a reason', needDate: 'Pick a date between tomorrow and 30 days',
   },
 };

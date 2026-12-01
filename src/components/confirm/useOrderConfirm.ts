@@ -29,6 +29,7 @@ export type ConfirmView = {
   };
   lastAction: ConfirmAction | null;
   canAct: boolean;
+  canNote?: boolean; // بعد تأكيد الزبون وقبل الشحن (API أقدم: غير موجود ← لا خانة ملاحظة)
   cancelReasons: string[];
 };
 
@@ -42,9 +43,10 @@ const isoDay = (offset: number) => {
  * كل منطق صفحة التأكيد — الثيم يرسم:
  *   const c = useOrderConfirm({ token, store })
  *   c.loading · c.fatal · c.data (store/order/canAct/cancelReasons) · c.t (النصوص) · c.money(n)
- *   c.mode · c.open('confirm'|'postpone'|'cancel') · c.close()
+ *   c.mode · c.open('postpone'|'cancel') · c.close()
  *   c.note/setNote · c.reason/setReason · c.date/setDate · c.dateMin · c.dateMax
- *   c.submit() · c.sending · c.error · c.doneText · c.statusText
+ *   c.confirmNow() يؤكد بضغطة واحدة، ثم ملاحظة اختيارية: c.canNote · c.sendNote() · c.noteSent
+ *   c.open('postpone'|'cancel') ثم c.submit() · c.sending · c.error · c.doneText · c.statusText
  *   c.telHref · c.whatsappHref (null إن لم يوجد رقم)
  */
 export function useOrderConfirm({ token, store }: { token: string; store?: { language?: string | null } | null }) {
@@ -59,6 +61,7 @@ export function useOrderConfirm({ token, store }: { token: string; store?: { lan
   const [sending, setSending] = useState(false);
   const [error, setError] = useState<string | null>(null);
   const [done, setDone] = useState<ConfirmAction | null>(null);
+  const [noteSent, setNoteSent] = useState(false);
 
   useEffect(() => {
     let alive = true;
@@ -76,37 +79,53 @@ export function useOrderConfirm({ token, store }: { token: string; store?: { lan
   const open = useCallback((m: ConfirmAction) => { setMode(m); setError(null); }, []);
   const close = useCallback(() => { setMode(null); setError(null); }, []);
 
-  const submit = useCallback(async () => {
-    if (!mode) return;
-    if (mode === 'cancel' && !reason) return setError(t.needReason);
-    if (mode === 'postpone' && !date) return setError(t.needDate);
+  const post = useCallback(async (body: Record<string, unknown>) => {
     setSending(true);
     setError(null);
     try {
       const r = await fetch(`${API_URL}/order-confirm/${encodeURIComponent(token)}`, {
         method: 'POST',
         headers: { 'Content-Type': 'application/json' },
-        body: JSON.stringify({
-          action: mode,
-          note,
-          reason: mode === 'cancel' ? reason : undefined,
-          date: mode === 'postpone' ? date : undefined,
-        }),
+        body: JSON.stringify(body),
       });
       if (!r.ok) {
-        const body = await r.json().catch(() => ({}));
-        throw new Error(body?.message === 'date' ? t.needDate : t.error);
+        const err = await r.json().catch(() => ({}));
+        throw new Error(err?.message === 'date' ? t.needDate : t.error);
       }
       setData(await r.json());
-      setDone(mode);
-      setMode(null);
       setNote('');
+      return true;
     } catch (e) {
       setError((e as Error)?.message || t.error);
+      return false;
     } finally {
       setSending(false);
     }
-  }, [mode, reason, date, note, token, t]);
+  }, [token, t]);
+
+  // ضغطة واحدة تؤكد الطلب — الملاحظة اختيارية بعده (sendNote)
+  const confirmNow = useCallback(async () => {
+    if (sending) return;
+    if (await post({ action: 'confirm' })) { setDone('confirm'); setMode(null); }
+  }, [post, sending]);
+
+  const sendNote = useCallback(async () => {
+    if (sending || !note.trim()) return;
+    if (await post({ action: 'note', note })) setNoteSent(true);
+  }, [post, sending, note]);
+
+  const submit = useCallback(async () => {
+    if (!mode || sending) return;
+    if (mode === 'cancel' && !reason) return setError(t.needReason);
+    if (mode === 'postpone' && !date) return setError(t.needDate);
+    const ok = await post({
+      action: mode,
+      note,
+      reason: mode === 'cancel' ? reason : undefined,
+      date: mode === 'postpone' ? date : undefined,
+    });
+    if (ok) { setDone(mode); setMode(null); }
+  }, [mode, reason, date, note, post, sending, t]);
 
   const lang = store?.language || 'ar';
   const doneText = useMemo(() => {
@@ -133,6 +152,7 @@ export function useOrderConfirm({ token, store }: { token: string; store?: { lan
     reason, setReason,
     date, setDate, dateMin: isoDay(1), dateMax: isoDay(30),
     submit, sending, error,
+    confirmNow, sendNote, noteSent, canNote: !!data?.canNote && !noteSent,
     doneText, statusText,
     telHref: phone ? `tel:${phone}` : null,
     whatsappHref: waIntl.length >= 8 ? `https://wa.me/${waIntl}` : null,

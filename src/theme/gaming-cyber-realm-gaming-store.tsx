@@ -2745,20 +2745,36 @@ export function Confirm({ store, token }: { store: any; token: string; domain?: 
               </div>
             )}
 
+            {(c.canNote || c.noteSent) && (
+              <div style={{ ...box, marginBottom: '1.1rem' }}>
+                {c.noteSent ? (
+                  <p role="status" style={{ margin: 0, fontWeight: 700, color: INKC }}>{t.noteSent}</p>
+                ) : (
+                  <>
+                    <label htmlFor="cf-after" style={lab}>{t.noteAsk}</label>
+                    <textarea id="cf-after" rows={2} maxLength={300} style={{ ...fld, height: 'auto', minHeight: 76, resize: 'vertical', marginBottom: 10 }} value={c.note} onChange={(e) => c.setNote(e.target.value)} placeholder={t.notePh} />
+                    {c.error && <p role="alert" style={{ display: 'flex', alignItems: 'center', gap: 6, margin: '0 0 10px', fontSize: '0.82rem', color: '#F87171' }}><CfAlert size={14} /> {c.error}</p>}
+                    <button type="button" disabled={c.sending || !c.note.trim()} onClick={c.sendNote} style={{ ...ghost(), opacity: c.sending || !c.note.trim() ? 0.55 : 1 }}>{c.sending ? <CfLoader size={17} style={{ animation: 'cf-spin 1s linear infinite' }} /> : t.noteSend}</button>
+                  </>
+                )}
+              </div>
+            )}
+
             {d.canAct && !c.mode && (
               <div style={{ display: 'flex', flexDirection: 'column', gap: 10 }}>
-                <button type="button" style={btn} onClick={() => c.open('confirm')}><span style={inner}><CfCheck size={18} /> {t.confirm}</span></button>
+                <button type="button" disabled={c.sending} style={{ ...btn, opacity: c.sending ? 0.7 : 1 }} onClick={c.confirmNow}><span style={inner}>{c.sending ? <CfLoader size={18} style={{ animation: 'cf-spin 1s linear infinite' }} /> : <CfCheck size={18} />} {t.confirm}</span></button>
                 <div style={{ display: 'grid', gridTemplateColumns: 'minmax(0, 1fr) minmax(0, 1fr)', gap: 10 }}>
                   <button type="button" style={ghost()} onClick={() => c.open('postpone')}><CfDate size={17} /> {t.postpone}</button>
                   <button type="button" style={ghost('#F87171')} onClick={() => c.open('cancel')}><CfX size={17} /> {t.cancel}</button>
                 </div>
+                {c.error && <p role="alert" style={{ display: 'flex', alignItems: 'center', gap: 6, margin: '0 0 10px', fontSize: '0.82rem', color: '#F87171' }}><CfAlert size={14} /> {c.error}</p>}
                 {d.lastAction && <p style={{ margin: 0, textAlign: 'center', fontSize: '0.78rem', color: MUTE }}>{t.change}</p>}
               </div>
             )}
 
             {d.canAct && c.mode && (
               <div style={box}>
-                <p style={{ ...capS, fontSize: '1.05rem' }}>{c.mode === 'confirm' ? t.confirm : c.mode === 'postpone' ? t.postpone : t.cancel}</p>
+                <p style={{ ...capS, fontSize: '1.05rem' }}>{c.mode === 'postpone' ? t.postpone : t.cancel}</p>
                 {c.mode === 'cancel' && (
                   <div role="radiogroup" aria-label={t.reason} style={{ display: 'flex', flexDirection: 'column', gap: 8, marginBottom: 14 }}>
                     <span style={{ ...lab, marginBottom: 0 }}>{t.reason}</span>
