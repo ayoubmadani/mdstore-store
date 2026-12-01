@@ -1,6 +1,5 @@
 import type { Metadata } from 'next'
 import { headers } from 'next/headers'
-import BundleOrder from '@/components/bundles/BundleOrder'
 import ThemeRunner from '@/components/ThemeRunner'
 import { bundleStrings, getBundlePage } from '@/lib/bundles'
 import { getStoreForRequest } from '@/lib/store-request'
@@ -37,23 +36,12 @@ export default async function BundlePageRoute(props: Props) {
     )
   }
 
-  // صفحة الثيم (export Bundle) بأسلوبه — وإلا الصفحة المشتركة
-  const shared = (
-    <BundleOrder
-      bundle={bundle}
-      domain={domain}
-      storeId={store.id}
-      userId={store.user?.id ?? ''}
-      accent={store.design?.primaryColor || '#111827'}
-      language={language}
-    />
-  )
+  // المتجر بيانات فقط: الثيم وحده يرسم الصفحة (export Bundle) — ثيم بلا Bundle لا يظهر منه شيء
   return (
     <ThemeRunner
       bundleUrl={`/api/themes/${store.theme?.slug || 'default'}`}
       exportName="Bundle"
       strict
-      missing={shared}
       themeProps={{ store, bundle, domain }}
     />
   )
