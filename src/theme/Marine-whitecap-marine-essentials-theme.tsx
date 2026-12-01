@@ -2,6 +2,7 @@
 
 // دوال المتجر وقت التشغيل (@mdstore/theme-kit) — مع بديل إن كان المتجر المنشور أقدم
 import * as __kit from '@mdstore/theme-kit';
+import { AlertCircle, ChevronDown, ChevronLeft, ChevronRight, Package } from 'lucide-react';
 import React, { useState, useEffect, useCallback, useRef } from 'react';
 import { usePathname, useSearchParams } from 'next/navigation';
 import Link from 'next/link';

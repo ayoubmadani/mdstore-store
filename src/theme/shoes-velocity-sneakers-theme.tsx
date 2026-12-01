@@ -32,7 +32,7 @@ import * as __bk from '@/components/bundles/useBundleOrder'; // منطق الأ�
 import {
   Search, ShoppingBag, Menu, X, ChevronLeft, ChevronRight, ChevronDown, Home as HomeIcon,
   Phone, Mail, MapPin, Star, Trash2, Minus, Plus, Check, AlertCircle, Zap,
-  Truck, ShieldCheck, Headphones, Send, Footprints, ArrowRight, Flame, PackageCheck, MessageCircle, Download,
+  Truck, ShieldCheck, Headphones, Send, Footprints, ArrowRight, Flame, PackageCheck, MessageCircle, Download, Package
 } from 'lucide-react';
 import { WhatsAppOrderButton, WhatsAppGlyph, comingSoon, storeWhatsappHref, LogoWithName, imageIndexForSelection, variantForImage, HeroShade, heroTextClear } from '@/components/theme/storeContact';
 

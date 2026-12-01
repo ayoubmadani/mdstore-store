@@ -14,7 +14,7 @@ import {
   Search, ShoppingCart, Menu, X, Phone, Mail, MapPin, ChevronDown,
   Star, Trash2, AlertCircle, Minus, Plus, Check, ArrowRight,
   Sparkles, Shield, Truck, Headphones, Instagram, Facebook, Send,
-  Package, Clock, Heart, MessageCircle, Download
+  Package, Clock, Heart, MessageCircle, Download, ChevronLeft, ChevronRight
 } from 'lucide-react';
 import { useCartStore } from '@/store/useCartStore';
 import * as __bk from '@/components/bundles/useBundleOrder'; // منطق الأطقم مدمج داخل الثيم (مستقل عن المتجر)

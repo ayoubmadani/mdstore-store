@@ -10,7 +10,7 @@ import {
   ShoppingBag, Search, X, ChevronDown, Heart, Star, Sparkles,
   CheckCircle2, Loader2, Trash2, ArrowLeft, Menu, Phone, Mail,
   MapPin, ToggleRight, ChevronLeft, ChevronRight, ZoomIn, Package, Truck,
-  MessageCircle, Download,
+  MessageCircle, Download, AlertCircle
 } from 'lucide-react';
 import { useCartStore } from '@/store/useCartStore';
 import * as __bk from '@/components/bundles/useBundleOrder'; // منطق الأطقم مدمج داخل الثيم (مستقل عن المتجر)

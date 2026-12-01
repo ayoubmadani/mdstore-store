@@ -26,7 +26,7 @@ import {
   Search, X, Menu, ShoppingBag, Phone, Mail, MessageCircle, MapPin, ChevronDown,
   ChevronLeft, ChevronRight, Trash2, AlertCircle, CheckCircle2,
   Glasses, Watch, Truck, ShieldCheck, CreditCard, Headphones,
-  Star, Plus, Minus, ArrowRight, Send, Download,
+  Star, Plus, Minus, ArrowRight, Send, Download, Package
 } from 'lucide-react';
 import { WhatsAppOrderButton, WhatsAppGlyph, comingSoon, storeWhatsappHref, LogoWithName, imageIndexForSelection, variantForImage, a11y } from '@/components/theme/storeContact';
 

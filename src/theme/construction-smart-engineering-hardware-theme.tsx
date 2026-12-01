@@ -647,6 +647,12 @@ const __BCSS = `
 }
 `;
 
+// لغة المتجر + نصوص الثيم لقسم الأطقم (كان يستعملها دون تعريف ← خطأ عند فتح طقم)
+type Lang = 'ar' | 'fr' | 'en';
+const getLang = (store?: any): Lang => (store?.language === 'fr' ? 'fr' : store?.language === 'en' ? 'en' : 'ar');
+const T: Record<Lang, any> = { ar: jsonAr, fr: jsonFr, en: { ...jsonFr, dir: 'ltr' } };
+const withLocationLabels = <D extends Record<string, any>>(d: D): D => (__kit.withLocationLabels ? __kit.withLocationLabels(d) : d);
+
 /* ------------------------------------------------ Bundles — عروض الأطقم --- */
 const __bfmt = (n: number, c: string) => `${Number(n || 0).toLocaleString()} ${c}`;
 
