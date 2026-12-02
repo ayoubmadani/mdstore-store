@@ -1,3 +1,4 @@
+import DemoNotice from '@/components/DemoNotice'
 import { notFound } from 'next/navigation'
 import { cookies, headers } from 'next/headers'
 import { getBuilderPageById, resolveSplitTest, getProduct } from '@/lib/api'
@@ -143,22 +144,8 @@ export default async function DomainLayout({ children, params }: LayoutProps) {
         <ThemeRunner bundleUrl={bundleUrl} exportName="default" themeProps={{ store, domain }}>
           {children}
         </ThemeRunner>
-        {store.demoExpiresAt && <DemoStrip language={language} />}
+        {store.demoExpiresAt && <DemoNotice language={language} />}
       </div>
     </StoreProvider>
-  )
-}
-
-// متجر تجريبي (أنشأه الأدمن لتاجر قبل موافقته): تحذير ثابت أسفل الصفحة — لا يستقبل طلبات (الـ API يرفضها)
-const DEMO_TEXT: Record<string, string> = {
-  ar: 'نموذج تجريبي للمعاينة فقط — هذا المتجر لا يستقبل طلبات',
-  fr: 'Démo pour aperçu uniquement — cette boutique ne prend pas de commandes',
-  en: 'Preview demo only — this store does not take orders',
-}
-function DemoStrip({ language }: { language: string }) {
-  return (
-    <div role="note" style={{ position: 'fixed', insetInline: 0, bottom: 0, zIndex: 2147483000, background: '#111827', color: '#fff', textAlign: 'center', padding: '10px 14px', font: '700 14px/1.4 system-ui, sans-serif' }}>
-      {DEMO_TEXT[language] || DEMO_TEXT.ar}
-    </div>
   )
 }
