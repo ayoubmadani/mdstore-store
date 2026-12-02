@@ -40,7 +40,7 @@ export async function generateMetadata({ params }: LayoutProps): Promise<Metadat
     description,
     keywords: keywords?.length ? keywords : undefined,
     icons: { icon: favicon, shortcut: favicon, apple: favicon },
-    robots: seo?.allowIndexing === false || !store.isActive ? { index: false, follow: false } : undefined,
+    robots: seo?.allowIndexing === false || !store.isActive || store.demoExpiresAt ? { index: false, follow: false } : undefined, // متجر تجريبي: لا فهرسة أبداً
     verification: {
       google: seo?.googleVerification || undefined,
       other: seo?.bingVerification ? { 'msvalidate.01': seo.bingVerification } : undefined,
