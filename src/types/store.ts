@@ -1,6 +1,8 @@
 import type { BundleCard } from '@/lib/bundles';
 
 export interface Store {
+  /** متجر تجريبي من الأدمن (≠ null): لا طلبات، ويظهر شريط «نموذج تجريبي» */
+  demoExpiresAt?: string | null;
   id: string;
   name: string;
   subdomain: string;
