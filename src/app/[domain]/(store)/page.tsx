@@ -1,3 +1,4 @@
+import type { Metadata } from 'next'
 import { headers } from 'next/headers'
 import { heroForDevice } from '@/lib/hero-device'
 import { getStoreForRequest as getStoreCached } from '@/lib/store-request'
@@ -28,6 +29,19 @@ function StoreInactive({ store }: { store: any }) {
       </div>
     </div>
   )
+}
+
+// canonical الرئيسية/القسم على الدومين الرسمي (metadataBase في layout المتجر)؛ البحث يشير للرئيسية
+export async function generateMetadata(props: {
+  searchParams: Promise<{ category?: string; search?: string; page?: string }>
+}): Promise<Metadata> {
+  const { category, search, page } = await props.searchParams
+  if (search) return { alternates: { canonical: '/' } }
+  const q = new URLSearchParams()
+  if (category) q.set('category', category)
+  if (page && page !== '1') q.set('page', page)
+  const qs = q.toString()
+  return { alternates: { canonical: qs ? `/?${qs}` : '/' } }
 }
 
 export default async function StorePage(props: {

@@ -24,6 +24,7 @@ export async function generateMetadata({
   return {
     title: product.name,
     description,
+    alternates: { canonical: `/product/${id}` }, // على الدومين الرسمي (metadataBase في layout المتجر)
     openGraph: {
       title: product.name,
       description,

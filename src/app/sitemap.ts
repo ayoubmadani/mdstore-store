@@ -2,6 +2,7 @@ import type { MetadataRoute } from 'next';
 import { headers } from 'next/headers';
 import { SITE_URL } from '@/lib/seo';
 import { SITE_LOCALES, DEFAULT_SITE_LOCALE, localePath } from '@/lib/site-locale';
+import { getStoreSitemap, servesStoreSitemap, storeSitemapEntries } from '@/lib/store-sitemap';
 
 const ROUTES: { path: string; priority: number; changeFrequency: 'weekly' | 'monthly' | 'yearly' }[] = [
   { path: '', priority: 1, changeFrequency: 'weekly' },
@@ -14,11 +15,15 @@ const ROUTES: { path: string; priority: number; changeFrequency: 'weekly' | 'mon
   { path: '/cookies', priority: 0.2, changeFrequency: 'yearly' },
 ];
 
-// نفس الملف يُخدَم على دومينات التجار؛ خريطة الموقع الرئيسي لا تخصّهم → قائمة فارغة.
+// نفس الملف يُخدَم على الموقع الرئيسي وعلى دومينات التجار، فيُبنى حسب الـ host:
+// دومين متجر ← منتجاته وأقسامه وأطقمه (على دومينه الرسمي فقط)، الموقع الرئيسي ← صفحاته.
 export default async function sitemap(): Promise<MetadataRoute.Sitemap> {
   const host = ((await headers()).get('host') || '').toLowerCase().replace(/^www\./, '');
   const root = (process.env.NEXT_PUBLIC_ROOT_DOMAIN || 'mdstore.top').toLowerCase();
-  if (host !== root) return [];
+  if (host !== root) {
+    const data = await getStoreSitemap(host);
+    return servesStoreSitemap(data, host) ? storeSitemapEntries(data, host) : [];
+  }
 
   // كل صفحة بلغاتها الثلاث (/plan، /fr/plan، /en/plan)، وكل رابط يشير لأخواته (hreflang)
   const abs = (locale: string, path: string) => {

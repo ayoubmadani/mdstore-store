@@ -21,7 +21,9 @@ export interface Store {
     bingVerification: string | null;
     allowIndexing: boolean;
   } | null;
-  domains?: { id: string; domain: string; scope?: 'store' | 'landing_page' | 'product'; builderPageId?: string; splitTestId?: string | null; productId?: string | null }[];
+  /** الدومين الرسمي الذي يفهرسه جوجل (canonical) — من الـ API */
+  canonicalHost?: string | null;
+  domains?: { id: string; domain: string; isSub?: boolean; isPrimary?: boolean; scope?: 'store' | 'landing_page' | 'product'; builderPageId?: string; splitTestId?: string | null; productId?: string | null }[];
   design: {
     primaryColor: string;
     secondaryColor: string;

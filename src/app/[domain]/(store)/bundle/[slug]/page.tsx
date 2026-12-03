@@ -13,6 +13,7 @@ export async function generateMetadata(props: Props): Promise<Metadata> {
   return {
     title: bundle.name,
     description: bundle.subtitle || undefined,
+    alternates: { canonical: `/bundle/${encodeURIComponent(slug)}` },
     openGraph: { title: bundle.name, images: bundle.imageUrl ? [bundle.imageUrl] : undefined },
   }
 }

@@ -21,6 +21,9 @@ interface LayoutProps {
   params: Promise<{ domain: string }>
 }
 
+const isCampaignDomain = (store: { domains?: { domain: string; scope?: string }[] }, domain: string) =>
+  !!store.domains?.some((d) => d.domain === domain && d.scope && d.scope !== 'store')
+
 export async function generateMetadata({ params }: LayoutProps): Promise<Metadata> {
   const { domain } = await params
   const store = await getStoreCached(domain)
@@ -34,6 +37,9 @@ export async function generateMetadata({ params }: LayoutProps): Promise<Metadat
   const shareImage = seo?.ogImageUrl || store.hero?.imageUrl || store.design?.logoUrl
   const keywords = seo?.keywords?.split(',').map((k) => k.trim()).filter(Boolean)
   return {
+    // روابط canonical/og مطلقة على الدومين الرسمي للمتجر، أياً كان دومين المتجر الذي فُتح منه.
+    // دومين حملة (صفحة هبوط/منتج واحد) ليس نسخة من المتجر ← يبقى على نفسه.
+    metadataBase: new URL(`https://${isCampaignDomain(store, domain) ? domain : store.canonicalHost || domain}`),
     title: {
       default: store.isActive ? title : `${title} (Inactive)`,
       template: `%s | ${store.name}`,
