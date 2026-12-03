@@ -1,4 +1,5 @@
 import type { Metadata } from 'next';
+import { siteOpenGraph } from '@/lib/site-og';
 import { getTranslations } from 'next-intl/server';
 import { MapPin, Phone, Mail, Clock } from 'lucide-react';
 import ContactForm from './ContactForm';
@@ -10,10 +11,10 @@ export async function generateMetadata(): Promise<Metadata> {
     description: t('meta_description'),
     alternates: { canonical: '/contact' },
     openGraph: {
+      ...(await siteOpenGraph()),
       url: '/contact',
       title: t('meta_title'),
       description: t('meta_description'),
-      images: [{ url: '/og/mdstore-default.png' }],
     },
   };
 }

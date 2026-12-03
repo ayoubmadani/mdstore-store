@@ -1,4 +1,5 @@
 import type { Metadata } from 'next';
+import { siteOpenGraph } from '@/lib/site-og';
 import { getTranslations } from 'next-intl/server';
 import { Sparkles } from 'lucide-react';
 import { getActivePlans } from '@/lib/api';
@@ -13,10 +14,10 @@ export async function generateMetadata(): Promise<Metadata> {
     description: t('meta_description'),
     alternates: { canonical: '/plan' },
     openGraph: {
+      ...(await siteOpenGraph()),
       url: '/plan',
       title: t('meta_title'),
       description: t('meta_description'),
-      images: [{ url: '/og/mdstore-default.png' }],
     },
   };
 }

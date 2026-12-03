@@ -6,6 +6,7 @@ import SiteFooter from '@/components/site/SiteFooter';
 import GoogleAnalytics from '@/components/site/GoogleAnalytics';
 import localFont from 'next/font/local';
 import { SITE_URL, OG_IMAGE, SOCIAL_LINKS } from '@/lib/seo';
+import { OG_LOCALE } from '@/lib/site-og';
 
 // خط الموقع بالعربية: Firjar (رخصة OFL، src/assets/fonts/firjar) — محمّل من خادمنا، للموقع فقط (الثيمات لها خطوطها)
 const firjar = localFont({
@@ -22,7 +23,6 @@ const firjar = localFont({
   fallback: ['Arial', 'Tahoma', 'sans-serif'],
 });
 
-const OG_LOCALE: Record<string, string> = { ar: 'ar_DZ', fr: 'fr_DZ', en: 'en_US' };
 
 export async function generateMetadata(): Promise<Metadata> {
   const locale = await getLocale();

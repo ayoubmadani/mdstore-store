@@ -1,4 +1,5 @@
 import type { Metadata } from 'next';
+import { siteOpenGraph } from '@/lib/site-og';
 import Link from 'next/link';
 import Image from 'next/image';
 import { getLocale, getTranslations } from 'next-intl/server';
@@ -21,10 +22,10 @@ export async function generateMetadata(): Promise<Metadata> {
     description: t('meta_description'),
     alternates: { canonical: '/' },
     openGraph: {
+      ...(await siteOpenGraph()),
       url: '/',
       title,
       description: t('meta_description'),
-      images: [{ url: '/og/mdstore-default.png' }],
     },
   };
 }
