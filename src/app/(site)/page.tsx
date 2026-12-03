@@ -19,7 +19,9 @@ export async function generateMetadata(): Promise<Metadata> {
   return {
     title,
     description: t('meta_description'),
+    alternates: { canonical: '/' },
     openGraph: {
+      url: '/',
       title,
       description: t('meta_description'),
       images: [{ url: '/og/mdstore-default.png' }],

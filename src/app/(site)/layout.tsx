@@ -5,6 +5,7 @@ import SiteNavbar from '@/components/site/SiteNavbar';
 import SiteFooter from '@/components/site/SiteFooter';
 import GoogleAnalytics from '@/components/site/GoogleAnalytics';
 import localFont from 'next/font/local';
+import { SITE_URL, OG_IMAGE, SOCIAL_LINKS } from '@/lib/seo';
 
 // خط الموقع بالعربية: Firjar (رخصة OFL، src/assets/fonts/firjar) — محمّل من خادمنا، للموقع فقط (الثيمات لها خطوطها)
 const firjar = localFont({
@@ -21,16 +22,32 @@ const firjar = localFont({
   fallback: ['Arial', 'Tahoma', 'sans-serif'],
 });
 
-const APP_URL = process.env.NEXT_PUBLIC_APP_URL || 'https://mdstore.top';
+const OG_LOCALE: Record<string, string> = { ar: 'ar_DZ', fr: 'fr_DZ', en: 'en_US' };
 
-export const metadata: Metadata = {
-  title: {
-    default: 'MdStore',
-    template: '%s | MdStore',
-  },
-  description: 'MdStore — the leading e-commerce platform for merchants in North Africa and the Arab world.',
-  metadataBase: new URL(APP_URL),
-};
+export async function generateMetadata(): Promise<Metadata> {
+  const locale = await getLocale();
+  return {
+    title: {
+      default: 'MdStore',
+      template: '%s | MdStore',
+    },
+    description:
+      'MdStore — منصة لإنشاء متجر إلكتروني في الجزائر: الدفع عند الاستلام، ربط شركات التوصيل، وحماية من الطلبات الوهمية.',
+    metadataBase: new URL(SITE_URL),
+    applicationName: 'MdStore',
+    openGraph: {
+      type: 'website',
+      siteName: 'MdStore',
+      locale: OG_LOCALE[locale] ?? 'ar_DZ',
+      images: [{ url: OG_IMAGE, width: 1200, height: 630, alt: 'MdStore' }],
+    },
+    twitter: { card: 'summary_large_image', images: [OG_IMAGE] },
+    robots: { index: true, follow: true, 'max-image-preview': 'large' },
+    ...(process.env.NEXT_PUBLIC_GOOGLE_SITE_VERIFICATION
+      ? { verification: { google: process.env.NEXT_PUBLIC_GOOGLE_SITE_VERIFICATION } }
+      : {}),
+  };
+}
 
 const THEME_INIT_SCRIPT = `
 (function() {
@@ -48,10 +65,42 @@ export default async function SiteLayout({ children }: { children: React.ReactNo
 
   const jsonLd = {
     '@context': 'https://schema.org',
-    '@type': 'Organization',
-    name: 'MdStore',
-    url: APP_URL,
-    logo: `${APP_URL}/og/mdstore-default.png`,
+    '@graph': [
+      {
+        '@type': 'Organization',
+        '@id': `${SITE_URL}/#org`,
+        name: 'MdStore',
+        url: SITE_URL,
+        logo: `${SITE_URL}/icon.png`,
+        email: 'support@mdstore.top',
+        areaServed: 'DZ',
+        ...(SOCIAL_LINKS.length ? { sameAs: SOCIAL_LINKS } : {}),
+      },
+      {
+        '@type': 'WebSite',
+        '@id': `${SITE_URL}/#website`,
+        url: SITE_URL,
+        name: 'MdStore',
+        inLanguage: ['ar', 'fr', 'en'],
+        publisher: { '@id': `${SITE_URL}/#org` },
+      },
+      {
+        '@type': 'SoftwareApplication',
+        name: 'MdStore',
+        url: SITE_URL,
+        applicationCategory: 'BusinessApplication',
+        operatingSystem: 'Web',
+        publisher: { '@id': `${SITE_URL}/#org` },
+        // الباقة التجريبية المجانية
+        offers: {
+          '@type': 'Offer',
+          price: '0',
+          priceCurrency: 'DZD',
+          description: 'تجربة مجانية',
+          url: `${SITE_URL}/plan`,
+        },
+      },
+    ],
   };
 
   return (

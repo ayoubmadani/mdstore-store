@@ -1,4 +1,5 @@
 import Link from 'next/link';
+import { SOCIAL } from '@/lib/seo';
 import { getLocale, getTranslations } from 'next-intl/server';
 import { Facebook, Twitter, Instagram, Linkedin, Mail, MapPin, Phone } from 'lucide-react';
 
@@ -24,10 +25,10 @@ export default async function SiteFooter() {
             </Link>
             <p className="text-gray-500 dark:text-gray-400 leading-relaxed text-sm">{tFooter('description')}</p>
             <div className="flex gap-4">
-              <SocialIcon icon={<Facebook size={18} />} href="#" label="Facebook" />
-              <SocialIcon icon={<Twitter size={18} />} href="#" label="Twitter" />
-              <SocialIcon icon={<Instagram size={18} />} href="#" label="Instagram" />
-              <SocialIcon icon={<Linkedin size={18} />} href="#" label="LinkedIn" />
+              {SOCIAL.facebook && <SocialIcon icon={<Facebook size={18} />} href={SOCIAL.facebook} label="Facebook" />}
+              {SOCIAL.twitter && <SocialIcon icon={<Twitter size={18} />} href={SOCIAL.twitter} label="Twitter" />}
+              {SOCIAL.instagram && <SocialIcon icon={<Instagram size={18} />} href={SOCIAL.instagram} label="Instagram" />}
+              {SOCIAL.linkedin && <SocialIcon icon={<Linkedin size={18} />} href={SOCIAL.linkedin} label="LinkedIn" />}
             </div>
           </div>
 

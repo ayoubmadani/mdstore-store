@@ -1,4 +1,5 @@
 import { NextResponse } from 'next/server';
+import { SITE_URL, SITE_HOST } from '@/lib/seo';
 import type { NextRequest } from 'next/server';
 import { isStrayFile } from '@/lib/stray-file';
 
@@ -121,6 +122,11 @@ export function middleware(req: NextRequest) {
 
   // 4. معالجة الموقع الرئيسي — تحديد اللغة عبر الكوكي
   if (searchHostname === rootDomain) {
+    // SEO: نسخة واحدة فقط من الموقع — نحوّل (www أو بدونها) إلى الـ host الرسمي بـ 301
+    if (hostname !== SITE_HOST && SITE_HOST.replace('www.', '') === rootDomain) {
+      const target = new URL(req.nextUrl.pathname + req.nextUrl.search, SITE_URL);
+      return NextResponse.redirect(target, 301);
+    }
     // إذا كانت الكوكي موجودة مسبقاً، نرجع NextResponse.next() مباشرة دون تعديل
     if (req.cookies.has('NEXT_LOCALE')) {
       return NextResponse.next();
