@@ -1,5 +1,6 @@
 import type { Metadata } from 'next';
-import { siteOpenGraph } from '@/lib/site-og';
+import { siteOpenGraph, siteAlternates } from '@/lib/site-og';
+import { localePath } from '@/lib/site-locale';
 import Link from 'next/link';
 import Image from 'next/image';
 import { getLocale, getTranslations } from 'next-intl/server';
@@ -20,10 +21,9 @@ export async function generateMetadata(): Promise<Metadata> {
   return {
     title,
     description: t('meta_description'),
-    alternates: { canonical: '/' },
+    alternates: await siteAlternates('/'),
     openGraph: {
-      ...(await siteOpenGraph()),
-      url: '/',
+      ...(await siteOpenGraph('/')),
       title,
       description: t('meta_description'),
     },
@@ -68,7 +68,7 @@ export default async function HomePage() {
                   <ArrowLeft size={18} className="ltr:rotate-180 transition-transform group-hover:-translate-x-1 ltr:group-hover:translate-x-1" />
                 </Link>
                 <Link
-                  href="/about"
+                  href={localePath(locale, '/about')}
                   className="w-full sm:w-auto inline-flex items-center justify-center px-8 py-4 bg-white/80 dark:bg-white/5 backdrop-blur text-gray-700 dark:text-gray-200 border border-gray-200 dark:border-white/10 rounded-2xl font-bold text-lg hover:bg-gray-50 dark:hover:bg-white/10 transition-all"
                 >
                   {t('learn_more')}
@@ -141,7 +141,7 @@ export default async function HomePage() {
 
           <div className="text-center mt-14">
             <Link
-              href="/features"
+              href={localePath(locale, '/features')}
               className="inline-block px-10 py-4 bg-indigo-600 text-white rounded-2xl font-bold text-lg hover:bg-indigo-700 shadow-xl shadow-indigo-200 dark:shadow-none transition-all"
             >
               {t('all_features')}

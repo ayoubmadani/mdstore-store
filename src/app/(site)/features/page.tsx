@@ -1,5 +1,6 @@
 import type { Metadata } from 'next';
-import { siteOpenGraph } from '@/lib/site-og';
+import { siteOpenGraph, siteAlternates } from '@/lib/site-og';
+import { localePath } from '@/lib/site-locale';
 import Link from 'next/link';
 import { getLocale, getTranslations } from 'next-intl/server';
 import {
@@ -44,10 +45,9 @@ export async function generateMetadata(): Promise<Metadata> {
   return {
     title: t('meta_title'),
     description: t('meta_description'),
-    alternates: { canonical: '/features' },
+    alternates: await siteAlternates('/features'),
     openGraph: {
-      ...(await siteOpenGraph()),
-      url: '/features',
+      ...(await siteOpenGraph('/features')),
       title: t('meta_title'),
       description: t('meta_description'),
     },
@@ -88,7 +88,7 @@ export default async function FeaturesPage() {
               {t('cta_start')}
             </a>
             <Link
-              href="/plan"
+              href={localePath(locale, '/plan')}
               className="w-full sm:w-auto px-10 py-4 bg-white dark:bg-zinc-900 text-gray-700 dark:text-gray-200 border border-gray-200 dark:border-zinc-800 rounded-2xl font-bold text-lg hover:bg-gray-50 dark:hover:bg-zinc-800 transition-all"
             >
               {t('cta_plans')}
@@ -171,7 +171,7 @@ export default async function FeaturesPage() {
               {t('cta_start')}
             </a>
             <Link
-              href="/plan"
+              href={localePath(locale, '/plan')}
               className="w-full sm:w-auto px-10 py-4 border border-white/40 text-white rounded-2xl font-bold text-lg hover:bg-white/10 transition-all"
             >
               {t('cta_plans')}

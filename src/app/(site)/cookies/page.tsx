@@ -1,5 +1,5 @@
 import type { Metadata } from 'next';
-import { siteOpenGraph } from '@/lib/site-og';
+import { siteOpenGraph, siteAlternates } from '@/lib/site-og';
 import { getTranslations } from 'next-intl/server';
 import { Cookie, Settings, ShieldCheck, MousePointer2, ToggleRight } from 'lucide-react';
 
@@ -8,10 +8,9 @@ export async function generateMetadata(): Promise<Metadata> {
   return {
     title: t('meta_title'),
     description: t('meta_description'),
-    alternates: { canonical: '/cookies' },
+    alternates: await siteAlternates('/cookies'),
     openGraph: {
-      ...(await siteOpenGraph()),
-      url: '/cookies',
+      ...(await siteOpenGraph('/cookies')),
       title: t('meta_title'),
       description: t('meta_description'),
     },

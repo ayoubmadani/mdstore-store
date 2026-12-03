@@ -2,6 +2,7 @@ import { NextResponse } from 'next/server';
 import { SITE_URL, SITE_HOST } from '@/lib/seo';
 import type { NextRequest } from 'next/server';
 import { isStrayFile } from '@/lib/stray-file';
+import { SITE_LOCALE_HEADER, isSiteLocale, localePath, splitLocale } from '@/lib/site-locale';
 
 const SUPPORTED_LOCALES = ['ar', 'en', 'fr'];
 const DEFAULT_LOCALE = 'ar';
@@ -120,23 +121,48 @@ export function middleware(req: NextRequest) {
   const rootDomain = (process.env.NEXT_PUBLIC_ROOT_DOMAIN || 'mdstore.top').toLowerCase();
   const searchHostname = hostname.replace('www.', '');
 
-  // 4. معالجة الموقع الرئيسي — تحديد اللغة عبر الكوكي
+  // 4. معالجة الموقع الرئيسي — اللغة من الرابط (/fr، /en)، والكوكي تفضيل الزائر فقط
   if (searchHostname === rootDomain) {
     // SEO: نسخة واحدة فقط من الموقع — نحوّل (www أو بدونها) إلى الـ host الرسمي بـ 301
     if (hostname !== SITE_HOST && SITE_HOST.replace('www.', '') === rootDomain) {
       const target = new URL(req.nextUrl.pathname + req.nextUrl.search, SITE_URL);
       return NextResponse.redirect(target, 301);
     }
-    // إذا كانت الكوكي موجودة مسبقاً، نرجع NextResponse.next() مباشرة دون تعديل
-    if (req.cookies.has('NEXT_LOCALE')) {
-      return NextResponse.next();
+    // اللغة في الرابط: /plan عربي، /fr/plan فرنسي، /en/plan إنجليزي (رابط ثابت لكل لغة ليفهرسها جوجل)
+    const { locale: pathLocale, rest } = splitLocale(path);
+    const cookieLocale = req.cookies.get('NEXT_LOCALE')?.value;
+    const withLocale = (locale: string) => {
+      const headers = new Headers(req.headers);
+      headers.set(SITE_LOCALE_HEADER, locale);
+      return headers;
+    };
+    const rememberLocale = (res: NextResponse, locale: string) => {
+      if (cookieLocale !== locale) res.cookies.set('NEXT_LOCALE', locale, { path: '/', maxAge: 60 * 60 * 24 * 365 });
+      return res;
+    };
+
+    // /ar/... نسخة مكررة من الرابط بلا بادئة → 301
+    if (pathLocale === DEFAULT_LOCALE) {
+      return NextResponse.redirect(new URL(rest + url.search, req.url), 301);
     }
-    const res = NextResponse.next();
-    res.cookies.set('NEXT_LOCALE', negotiateLocale(req.headers.get('accept-language')), {
-      path: '/',
-      maxAge: 60 * 60 * 24 * 365,
-    });
-    return res;
+    // /fr/... و /en/... → نفس الصفحة داخلياً بلغة الرابط، ونحفظها تفضيلاً للزائر
+    if (pathLocale) {
+      const target = url.clone();
+      target.pathname = rest;
+      return rememberLocale(NextResponse.rewrite(target, { request: { headers: withLocale(pathLocale) } }), pathLocale);
+    }
+
+    // رابط بلا بادئة = عربي دائماً. زائر يفضّل لغة أخرى (كوكي، أو لغة المتصفح في أول زيارة) → نحوّله لرابط لغته.
+    // البوتات لا تُحوَّل أبداً: كل رابط يبقى بلغته الثابتة.
+    const isBot = /bot|crawl|spider|slurp|facebookexternalhit|preview|lighthouse/i.test(req.headers.get('user-agent') || '');
+    if (!isBot) {
+      const preferred = isSiteLocale(cookieLocale) ? cookieLocale : negotiateLocale(req.headers.get('accept-language'));
+      if (preferred !== DEFAULT_LOCALE && isSiteLocale(preferred)) {
+        return rememberLocale(NextResponse.redirect(new URL(localePath(preferred, path) + url.search, req.url), 307), preferred);
+      }
+    }
+    const res = NextResponse.next({ request: { headers: withLocale(DEFAULT_LOCALE) } });
+    return isBot ? res : rememberLocale(res, DEFAULT_LOCALE);
   }
 
   // 5. تحديد هوية المتجر (المعرف)

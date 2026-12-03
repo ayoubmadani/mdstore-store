@@ -1,5 +1,6 @@
 import { getRequestConfig } from 'next-intl/server';
-import { cookies } from 'next/headers';
+import { cookies, headers } from 'next/headers';
+import { SITE_LOCALE_HEADER } from '@/lib/site-locale';
 
 export const SUPPORTED_LOCALES = ['ar', 'en', 'fr'] as const;
 export type SiteLocale = (typeof SUPPORTED_LOCALES)[number];
@@ -23,8 +24,9 @@ function isSupportedLocale(value: string | undefined): value is SiteLocale {
 }
 
 export default getRequestConfig(async () => {
-  const cookieStore = await cookies();
-  const raw = cookieStore.get('NEXT_LOCALE')?.value;
+  // الموقع الرئيسي: اللغة من الرابط (middleware يضعها في header) — الكوكي للمتاجر وما عداها
+  const fromPath = (await headers()).get(SITE_LOCALE_HEADER) ?? undefined;
+  const raw = fromPath ?? (await cookies()).get('NEXT_LOCALE')?.value;
   const locale: SiteLocale = isSupportedLocale(raw) ? raw : DEFAULT_LOCALE;
 
   const entries = await Promise.all(

@@ -2,7 +2,8 @@
 
 import { useState, useRef, useEffect } from 'react';
 import Link from 'next/link';
-import { useRouter } from 'next/navigation';
+import { useRouter, usePathname } from 'next/navigation';
+import { localePath, splitLocale } from '@/lib/site-locale';
 import { useTranslations, useLocale } from 'next-intl';
 import { Languages, ChevronDown, Check, Sun, Moon, Menu, X } from 'lucide-react';
 
@@ -18,6 +19,8 @@ export default function SiteNavbar() {
   const t = useTranslations('nav');
   const locale = useLocale();
   const router = useRouter();
+  const pathname = usePathname();
+  const href = (path: string) => localePath(locale, path);
 
   const [isLangOpen, setIsLangOpen] = useState(false);
   const [isMobileLangOpen, setIsMobileLangOpen] = useState(false);
@@ -73,7 +76,8 @@ export default function SiteNavbar() {
     document.cookie = `NEXT_LOCALE=${lng}; path=/; max-age=31536000`;
     setIsLangOpen(false);
     setIsMobileLangOpen(false);
-    router.refresh();
+    // نفس الصفحة برابط اللغة الجديدة (/plan ↔ /fr/plan)
+    router.push(localePath(lng, splitLocale(pathname || '/').rest) + window.location.search);
   };
 
   const currentLang = LANGUAGES.find((l) => l.code === locale) || LANGUAGES[0];
@@ -82,7 +86,7 @@ export default function SiteNavbar() {
   return (
     <>
       <nav className="w-full h-20 bg-white/80 dark:bg-zinc-950/80 backdrop-blur-md shadow-sm border-b border-gray-100 dark:border-zinc-800 flex items-center justify-between px-5 md:px-8 sticky top-0 z-50 transition-colors duration-300">
-        <Link dir="ltr" href="/" className="flex items-center gap-0.5 group" onClick={closeMobileMenu}>
+        <Link dir="ltr" href={href('/')} className="flex items-center gap-0.5 group" onClick={closeMobileMenu}>
           <div className="w-9 h-9 bg-gradient-to-br from-indigo-600 to-purple-600 rounded-lg flex items-center justify-center shadow-md group-hover:rotate-6 transition-transform">
             <span className="text-white font-bold text-lg">MD</span>
           </div>
@@ -93,7 +97,7 @@ export default function SiteNavbar() {
           {navLinks.map((item) => (
             <Link
               key={item}
-              href={item === 'home' ? '/' : `/${item}`}
+              href={href(item === 'home' ? '/' : `/${item}`)}
               className="text-gray-600 dark:text-gray-400 hover:text-indigo-600 dark:hover:text-indigo-400 font-bold transition-colors"
             >
               {t(item)}
@@ -169,7 +173,7 @@ export default function SiteNavbar() {
           {navLinks.map((item) => (
             <Link
               key={item}
-              href={item === 'home' ? '/' : `/${item}`}
+              href={href(item === 'home' ? '/' : `/${item}`)}
               onClick={closeMobileMenu}
               className="flex items-center px-4 py-3.5 rounded-xl text-gray-700 dark:text-gray-300 hover:bg-indigo-50 dark:hover:bg-indigo-500/10 hover:text-indigo-600 dark:hover:text-indigo-400 font-bold transition-colors text-base"
             >

@@ -1,5 +1,6 @@
 import Link from 'next/link';
 import { SOCIAL } from '@/lib/seo';
+import { localePath } from '@/lib/site-locale';
 import { getLocale, getTranslations } from 'next-intl/server';
 import { Facebook, Twitter, Instagram, Linkedin, Mail, MapPin, Phone } from 'lucide-react';
 
@@ -17,7 +18,7 @@ export default async function SiteFooter() {
       <div className="container mx-auto px-8">
         <div className="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-4 gap-12 mb-16">
           <div className="space-y-6">
-            <Link dir="ltr" href="/" className="inline-flex items-center gap-0.5 group">
+            <Link dir="ltr" href={localePath(locale, '/')} className="inline-flex items-center gap-0.5 group">
               <div className="w-10 h-10 bg-gradient-to-br from-brand-primary to-purple-600 rounded-xl flex items-center justify-center shadow-lg group-hover:rotate-12 transition-transform">
                 <span className="text-white font-bold text-xl font-sans">MD</span>
               </div>
@@ -35,10 +36,10 @@ export default async function SiteFooter() {
           <div>
             <h4 className="font-bold text-gray-900 dark:text-white mb-6 text-lg">{tFooter('quick_links')}</h4>
             <ul className="space-y-4">
-              <FooterLink href="/" label={tNav('home')} />
-              <FooterLink href="/features" label={tNav('features')} />
-              <FooterLink href="/about" label={tNav('about')} />
-              <FooterLink href="/contact" label={tNav('contact')} />
+              <FooterLink href={localePath(locale, '/')} label={tNav('home')} />
+              <FooterLink href={localePath(locale, '/features')} label={tNav('features')} />
+              <FooterLink href={localePath(locale, '/about')} label={tNav('about')} />
+              <FooterLink href={localePath(locale, '/contact')} label={tNav('contact')} />
               <FooterLink href={`${DASHBOARD_URL}/select-lang/${locale}`} label={tHome('get_started')} />
             </ul>
           </div>
@@ -46,9 +47,9 @@ export default async function SiteFooter() {
           <div>
             <h4 className="font-bold text-gray-900 dark:text-white mb-6 text-lg">{tFooter('legal')}</h4>
             <ul className="space-y-4">
-              <FooterLink href="/privacy" label={tFooter('privacy')} />
-              <FooterLink href="/terms" label={tFooter('terms')} />
-              <FooterLink href="/cookies" label={tFooter('cookies')} />
+              <FooterLink href={localePath(locale, '/privacy')} label={tFooter('privacy')} />
+              <FooterLink href={localePath(locale, '/terms')} label={tFooter('terms')} />
+              <FooterLink href={localePath(locale, '/cookies')} label={tFooter('cookies')} />
             </ul>
           </div>
 
