@@ -2,7 +2,7 @@
 
 import { useState, useRef, useEffect } from 'react';
 import Link from 'next/link';
-import { useRouter, usePathname } from 'next/navigation';
+import { usePathname } from 'next/navigation';
 import { localePath, splitLocale } from '@/lib/site-locale';
 import { useTranslations, useLocale } from 'next-intl';
 import { Languages, ChevronDown, Check, Sun, Moon, Menu, X } from 'lucide-react';
@@ -18,7 +18,6 @@ const LANGUAGES = [
 export default function SiteNavbar() {
   const t = useTranslations('nav');
   const locale = useLocale();
-  const router = useRouter();
   const pathname = usePathname();
   const href = (path: string) => localePath(locale, path);
 
@@ -76,8 +75,10 @@ export default function SiteNavbar() {
     document.cookie = `NEXT_LOCALE=${lng}; path=/; max-age=31536000`;
     setIsLangOpen(false);
     setIsMobileLangOpen(false);
-    // نفس الصفحة برابط اللغة الجديدة (/plan ↔ /fr/plan)
-    router.push(localePath(lng, splitLocale(pathname || '/').rest) + window.location.search);
+    // نفس الصفحة برابط اللغة الجديدة (/plan ↔ /fr/plan) — تحميل كامل لا router.push:
+    // /fr/contact و /contact نفس المسار داخلياً، فالتنقّل الداخلي لا يعيد رسم الـ layouts
+    // (html lang/dir، الـ navbar، رسائل الترجمة) فتختلط اللغات في الصفحة
+    window.location.assign(localePath(lng, splitLocale(pathname || '/').rest) + window.location.search);
   };
 
   const currentLang = LANGUAGES.find((l) => l.code === locale) || LANGUAGES[0];
