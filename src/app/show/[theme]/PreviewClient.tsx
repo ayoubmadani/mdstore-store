@@ -3,6 +3,7 @@
 import { useEffect, useState } from 'react'
 import { loadThemeModule } from '@/components/ThemeRunner'
 import PreviewContent, { type PreviewPage } from './PreviewContent'
+import { useThemeDesign } from './useThemeDesign'
 import type { PreviewLang } from '@/lib/mock-preview-store'
 
 interface AdditionalPage {
@@ -246,6 +247,7 @@ function PreviewSidebar({
 
 export default function PreviewClient({ theme }: { theme: string }) {
   const [lang, setLang] = useState<PreviewLang>('fr')
+  const design = useThemeDesign(theme, lang)
   const [page, setPage] = useState<PreviewPage>('home')
   const [collapsed, setCollapsed] = useState(false)
   const [viewMode, setViewMode] = useState<ViewMode>('desktop')
@@ -295,7 +297,7 @@ export default function PreviewClient({ theme }: { theme: string }) {
         </div>
       ) : (
         <div style={{ paddingLeft: collapsed ? 0 : SIDEBAR_WIDTH, transition: 'padding-left 0.2s ease' }}>
-          <PreviewContent theme={theme} lang={lang} page={page} />
+          {design.ready && <PreviewContent theme={theme} lang={lang} page={page} site={design.site} editor={false} />}
         </div>
       )}
 

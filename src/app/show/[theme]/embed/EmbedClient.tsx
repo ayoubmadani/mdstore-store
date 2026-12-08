@@ -3,6 +3,7 @@
 import { useEffect } from 'react'
 import { useSearchParams } from 'next/navigation'
 import PreviewContent, { type PreviewPage } from '../PreviewContent'
+import { useThemeDesign } from '../useThemeDesign'
 import type { PreviewLang } from '@/lib/mock-preview-store'
 
 const VALID_LANGS: PreviewLang[] = ['ar', 'fr', 'en']
@@ -28,5 +29,7 @@ export default function EmbedClient({ theme }: { theme: string }) {
     document.documentElement.lang = lang
   }, [dir, lang])
 
-  return <PreviewContent theme={theme} lang={lang} page={page} />
+  const design = useThemeDesign(theme, lang)
+  if (!design.ready) return null
+  return <PreviewContent theme={theme} lang={lang} page={page} site={design.site} editor={false} />
 }

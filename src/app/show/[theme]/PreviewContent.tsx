@@ -114,7 +114,8 @@ function PreviewProductDetails({ product, store, domain, bundleUrl }: { product:
 // المحتوى الفعلي للثيم (Main + الصفحة المختارة) — بدون أي واجهة تحكّم إضافية، حتى يمكن
 // استخدامه مباشرة (وضع سطح المكتب) أو داخل iframe منفصل (وضع الموبايل، حتى تستجيب
 // media queries الحقيقية لعرض الـ iframe الضيق بدل عرض المتصفح الكامل).
-export default function PreviewContent({ theme, lang, page, site }: { theme: string; lang: PreviewLang; page: PreviewPage; site?: unknown }) {
+// editor=false: معاينة المعرض لثيم تصميم — كما يراه الزبون (بلا تنبيهات المحرر والحاويات الفارغة)
+export default function PreviewContent({ theme, lang, page, site, editor = true }: { theme: string; lang: PreviewLang; page: PreviewPage; site?: unknown; editor?: boolean }) {
   useEffect(() => installPreviewMockApi(), [])
   useBlockRealNavigation()
   useEffect(() => setPreviewSearchLang(lang), [lang])
@@ -122,10 +123,10 @@ export default function PreviewContent({ theme, lang, page, site }: { theme: str
   const baseStore: Store = useMemo(() => buildPreviewStore(theme, lang), [theme, lang])
   // محرر «صمّم متجرك»: المسودة (site) تصل بالرسائل وتُركّب على بيانات المعاينة
   const store: Store = useMemo(() => (site ? ({
-    ...baseStore, site, editorPreview: true,
+    ...baseStore, site, editorPreview: editor,
     // «الأكثر طلباً» يحسبه الـ API من الطلبات؛ في المعاينة: ترتيب وهمي
     bestSellers: [...(baseStore.products || [])].reverse(),
-  } as Store) : baseStore), [baseStore, site])
+  } as Store) : baseStore), [baseStore, site, editor])
   useSeedPreviewCart(baseStore)
   const bundleUrl = `/api/themes/${theme}`
   const dir = lang === 'ar' ? 'rtl' : 'ltr'

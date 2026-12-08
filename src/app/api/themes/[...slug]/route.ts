@@ -50,6 +50,19 @@ export async function GET(
     }
   }
 
+  // ثيم تصميم (صنعه الأدمن عبر MCP): /api/themes/design/{slug} ← themes/designs/{slug}/site.json — لمعاينة المعرض
+  if (slug[0] === 'design') {
+    const name = slug[1]
+    if (slug.length !== 2 || !/^[a-z0-9][a-z0-9-]{0,59}$/i.test(name)) return NextResponse.json({ error: 'Invalid theme' }, { status: 400 })
+    try {
+      const obj = await fetchKey(`themes/designs/${name}/site.json`)
+      const json = await (obj.Body as any).transformToString()
+      return new NextResponse(json, { headers: { 'Content-Type': 'application/json; charset=utf-8', 'Cache-Control': 'public, max-age=300, s-maxage=300, stale-while-revalidate=600' } })
+    } catch {
+      return NextResponse.json(null, { status: 404, headers: { 'Cache-Control': 'public, max-age=300, s-maxage=300' } })
+    }
+  }
+
   // تطوير فقط: ثيم مبني محلياً (node scripts/bundle-themes.mjs --out=<dir>) بدل R2 — لتجربة ثيم قبل رفعه
   const localDir = process.env.NODE_ENV !== 'production' ? process.env.LOCAL_THEMES_DIR : undefined
   if (localDir) {
