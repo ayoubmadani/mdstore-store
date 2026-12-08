@@ -120,9 +120,67 @@ const DEFAULT_SITE = {
   footer: { id: 'footer', type: 'footer', settings: { layout: 'columns', about: '' } } as Sec,
   pages: { home: { children: VITRINE_HOME } } as Record<string, { title?: string; children: Sec[] }>,
 };
+// ─── ألوان بالأدوار: لون عنصر = '@primary' … يُحوَّل هنا لكود لون من ألوان المتجر ───
+// نفس منطق dashboard-order/src/pages/design/core/lib/palette.js (وفحص الوضوح في الـ API) — غيّرها معاً.
+const nHex = (h: string) => (h.length === 4 ? '#' + h.slice(1).split('').map((c) => c + c).join('') : h).toLowerCase();
+const rgbOf = (h: string) => { const n = parseInt(nHex(h).slice(1), 16); return [(n >> 16) & 255, (n >> 8) & 255, n & 255]; };
+const mixHex = (a: string, b: string, t: number) => {
+  const x = rgbOf(a), y = rgbOf(b);
+  return '#' + [0, 1, 2].map((i) => Math.round(x[i] * t + y[i] * (1 - t)).toString(16).padStart(2, '0')).join('');
+};
+const paletteOf = (tk: any, storePrimary?: string, storeSecondary?: string): Record<string, string> => {
+  const primary = HEX.test(tk.primary || '') ? nHex(tk.primary) : HEX.test(storePrimary || '') ? nHex(storePrimary!) : nHex(DEFAULT_P);
+  const background = HEX.test(tk.background || '') ? nHex(tk.background) : '#ffffff';
+  const dark = onColor(background) === '#FFFFFF';
+  const text = HEX.test(tk.text || '') ? nHex(tk.text) : dark ? '#f9fafb' : '#111827';
+  return {
+    primary,
+    primarySoft: mixHex(primary, background, dark ? 0.18 : 0.1),
+    primaryDark: mixHex(primary, '#000000', 0.78),
+    secondary: HEX.test(tk.secondary || '') ? nHex(tk.secondary) : HEX.test(storeSecondary || '') ? nHex(storeSecondary!) : primary,
+    background,
+    surface: HEX.test(tk.surface || '') ? nHex(tk.surface) : dark ? mixHex(background, '#ffffff', 0.88) : '#ffffff',
+    text,
+    muted: mixHex(text, background, 0.62),
+    white: '#ffffff',
+    black: '#111111',
+  };
+};
+const COLOR_KEYS = ['bg', 'fg', 'accent', 'borderColor'];
+const resolveNode = (n: any, pal: Record<string, string>): any => {
+  if (!n || typeof n !== 'object') return n;
+  const st = n.settings || {};
+  let out = st;
+  for (const k of COLOR_KEYS) {
+    const v = st[k];
+    if (typeof v === 'string' && v[0] === '@') { if (out === st) out = { ...st }; out[k] = pal[v.slice(1)] || ''; }
+  }
+  const kids = Array.isArray(n.children) ? n.children.map((c: any) => resolveNode(c, pal)) : undefined;
+  return out === st && !kids ? n : { ...n, settings: out, ...(kids ? { children: kids } : {}) };
+};
+// مرة واحدة لكل ملف (store.site) — siteOf تُستدعى كثيراً
+const resolvedCache = new WeakMap<object, any>();
+const resolveRoles = (s: any, store: any) => {
+  const key = `${store?.design?.primaryColor || ''}|${store?.design?.secondaryColor || ''}`;
+  const hit = resolvedCache.get(s);
+  if (hit && hit.key === key) return hit.site;
+  const pal = paletteOf(s.tokens && typeof s.tokens === 'object' ? s.tokens : {}, store?.design?.primaryColor, store?.design?.secondaryColor);
+  const site = {
+    ...s,
+    ...(s.topbar ? { topbar: resolveNode(s.topbar, pal) } : {}),
+    ...(s.header ? { header: resolveNode(s.header, pal) } : {}),
+    ...(s.footer ? { footer: resolveNode(s.footer, pal) } : {}),
+    ...(s.pages && typeof s.pages === 'object'
+      ? { pages: Object.fromEntries(Object.entries(s.pages).map(([k, pg]: [string, any]) => [k, pg && Array.isArray(pg.children) ? { ...pg, children: pg.children.map((c: any) => resolveNode(c, pal)) } : pg])) }
+      : {}),
+  };
+  resolvedCache.set(s, { key, site });
+  return site;
+};
 const siteOf = (store: any) => {
-  const s = store?.site;
-  if (!s || typeof s !== 'object') return DEFAULT_SITE;
+  const raw = store?.site;
+  if (!raw || typeof raw !== 'object') return DEFAULT_SITE;
+  const s = resolveRoles(raw, store);
   return {
     tokens: s.tokens && typeof s.tokens === 'object' ? s.tokens : {},
     topbar: s.topbar?.type === 'topbar' && s.topbar.settings ? (s.topbar as Sec) : undefined, // شريط الإعلان المستقل (ملفات قديمة: من إعدادات الشريط)
