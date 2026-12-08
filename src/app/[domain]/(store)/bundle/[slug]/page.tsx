@@ -3,6 +3,7 @@ import { headers } from 'next/headers'
 import ThemeRunner from '@/components/ThemeRunner'
 import { bundleStrings, getBundlePage } from '@/lib/bundles'
 import { getStoreForRequest } from '@/lib/store-request'
+import { themeKey } from '@/components/theme/themeKey'
 
 type Props = { params: Promise<{ domain: string; slug: string }> }
 
@@ -40,7 +41,7 @@ export default async function BundlePageRoute(props: Props) {
   // المتجر بيانات فقط: الثيم وحده يرسم الصفحة (export Bundle) — ثيم بلا Bundle لا يظهر منه شيء
   return (
     <ThemeRunner
-      bundleUrl={`/api/themes/${store.theme?.slug || 'default'}`}
+      bundleUrl={`/api/themes/${themeKey(store)}`}
       exportName="Bundle"
       strict
       themeProps={{ store, bundle, domain }}

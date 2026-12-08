@@ -2,6 +2,7 @@ import type { Metadata } from 'next'
 import ThemeRunner from '@/components/ThemeRunner'
 import { confirmStrings } from '@/components/confirm/confirmStrings'
 import { getStoreForRequest } from '@/lib/store-request'
+import { themeKey } from '@/components/theme/themeKey'
 
 type Props = { params: Promise<{ domain: string; token: string }> }
 
@@ -20,7 +21,7 @@ export default async function ConfirmPage(props: Props) {
   if (!store) return null
   return (
     <ThemeRunner
-      bundleUrl={`/api/themes/${store.theme?.slug || 'default'}`}
+      bundleUrl={`/api/themes/${themeKey(store)}`}
       exportName="Confirm"
       strict
       themeProps={{ store, token, domain }}

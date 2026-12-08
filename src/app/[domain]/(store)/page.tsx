@@ -3,6 +3,7 @@ import { headers } from 'next/headers'
 import { heroForDevice } from '@/lib/hero-device'
 import { getStoreForRequest as getStoreCached } from '@/lib/store-request'
 import ThemeRunner from '@/components/ThemeRunner'
+import { themeKey } from '@/components/theme/themeKey'
 
 export const dynamic = 'force-dynamic'
 
@@ -56,7 +57,7 @@ export default async function StorePage(props: {
   if (!store) return <StoreNotFound domain={domain} />
   if (!store.isActive) return <StoreInactive store={store} />
 
-  const slug     = store.theme?.slug || 'default'
+  const slug     = themeKey(store)
   const bundleUrl = `/api/themes/${slug}`
 
   const h = await headers()

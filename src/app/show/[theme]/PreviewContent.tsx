@@ -114,13 +114,19 @@ function PreviewProductDetails({ product, store, domain, bundleUrl }: { product:
 // المحتوى الفعلي للثيم (Main + الصفحة المختارة) — بدون أي واجهة تحكّم إضافية، حتى يمكن
 // استخدامه مباشرة (وضع سطح المكتب) أو داخل iframe منفصل (وضع الموبايل، حتى تستجيب
 // media queries الحقيقية لعرض الـ iframe الضيق بدل عرض المتصفح الكامل).
-export default function PreviewContent({ theme, lang, page }: { theme: string; lang: PreviewLang; page: PreviewPage }) {
+export default function PreviewContent({ theme, lang, page, site }: { theme: string; lang: PreviewLang; page: PreviewPage; site?: unknown }) {
   useEffect(() => installPreviewMockApi(), [])
   useBlockRealNavigation()
   useEffect(() => setPreviewSearchLang(lang), [lang])
 
-  const store: Store = useMemo(() => buildPreviewStore(theme, lang), [theme, lang])
-  useSeedPreviewCart(store)
+  const baseStore: Store = useMemo(() => buildPreviewStore(theme, lang), [theme, lang])
+  // محرر «صمّم متجرك»: المسودة (site) تصل بالرسائل وتُركّب على بيانات المعاينة
+  const store: Store = useMemo(() => (site ? ({
+    ...baseStore, site, editorPreview: true,
+    // «الأكثر طلباً» يحسبه الـ API من الطلبات؛ في المعاينة: ترتيب وهمي
+    bestSellers: [...(baseStore.products || [])].reverse(),
+  } as Store) : baseStore), [baseStore, site])
+  useSeedPreviewCart(baseStore)
   const bundleUrl = `/api/themes/${theme}`
   const dir = lang === 'ar' ? 'rtl' : 'ltr'
 

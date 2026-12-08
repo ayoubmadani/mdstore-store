@@ -9,6 +9,7 @@ import { StoreProvider } from '@/Hook/store-provider';
 import { getProduct, getStoreByDomain } from '@/lib/api';
 import ProductClient from '@/app/[domain]/(store)/product/[id]/ProductClient';
 import { BARE_CSS, buttonAccent, capMediaQueries, cartOff, LANDING_CTX_KEY, landingContextFromOrder, withPageAttribution } from './themeBare';
+import { themeKey } from '@/components/theme/themeKey'
 
 type Props = {
   productId?: string;
@@ -139,7 +140,7 @@ export default function ThemeProductBlock({ productId, builderPageId, splitTestI
 
   if (!product?.isActive || !store) return null;
   const off = cartOff(product, store);
-  const slug = store.theme?.slug || 'default';
+  const slug = themeKey(store);
   const host = domain || store.domains?.[0]?.domain || '';
 
   return (

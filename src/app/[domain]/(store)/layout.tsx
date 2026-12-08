@@ -14,6 +14,7 @@ import { withImageSizes } from '@/lib/image-size'
 import DedicatedPageSwitch from '@/components/builderPages/DedicatedPageSwitch'
 import { BARE_CSS, cartOff } from '@/components/builderPages/themeBare'
 import type { Metadata } from 'next'
+import { themeKey } from '@/components/theme/themeKey'
 
 
 interface LayoutProps {
@@ -95,7 +96,7 @@ export default async function DomainLayout({ children, params }: LayoutProps) {
     if (themeProductId) page.themeProduct = await getProduct(domain, themeProductId)
     // /success يعرض صفحة "شكراً" الخاصة بالمتجر بعد الطلب
     return (
-      <StoreProvider store={store} theme={store.theme?.slug || 'default'}>
+      <StoreProvider store={store} theme={themeKey(store)}>
         <div dir={(page.settings?.language || 'ar') === 'ar' ? 'rtl' : 'ltr'}>
           <CustomerTracker pixels={page.pixels ?? []} pageType="landing_page" landingPageId={page.id} productId={page.productId} />
           <GaAutoEvents />
@@ -116,7 +117,7 @@ export default async function DomainLayout({ children, params }: LayoutProps) {
     if (product?.isActive) {
       const productPixels = (store.pixels ?? []).filter((p) => p.scope === 'product' && p.productId === product.id)
       return (
-        <StoreProvider store={store} theme={store.theme?.slug || 'default'}>
+        <StoreProvider store={store} theme={themeKey(store)}>
           <div dir={(store.language || 'ar') === 'ar' ? 'rtl' : 'ltr'}>
             {productPixels.length
               ? <CustomerTracker pixels={productPixels} pageType="product" productId={product.id} />
@@ -126,7 +127,7 @@ export default async function DomainLayout({ children, params }: LayoutProps) {
                 وطلب مباشر فقط: السلة تُعامل كأنها معطّلة فيظهر نموذج الطلب مباشرة (بلا «أضف إلى السلة» ولا «اطلب الآن») */}
             <style>{BARE_CSS}</style>
             <div className="mds-bare">
-              <ThemeRunner bundleUrl={`/api/themes/${store.theme?.slug || 'default'}`} exportName="default" themeProps={{ store, domain }}>
+              <ThemeRunner bundleUrl={`/api/themes/${themeKey(store)}`} exportName="default" themeProps={{ store, domain }}>
                 <DedicatedPageSwitch page={<ProductClient product={cartOff(product, store).product} store={cartOff(product, store).store} domain={domain} noTracker />} success={children} />
               </ThemeRunner>
             </div>
@@ -136,7 +137,7 @@ export default async function DomainLayout({ children, params }: LayoutProps) {
     }
   }
 
-  const slug     = store.theme?.slug || 'default'
+  const slug     = themeKey(store)
   const language = store.language    || 'ar'
   const dir      = language === 'ar' ? 'rtl' : 'ltr'
   const bundleUrl = `/api/themes/${slug}`

@@ -34,6 +34,22 @@ export async function GET(
   // Last segment is the theme name — used as flat fallback (strips lang prefix)
   const flatSlug = slug[slug.length - 1]
 
+  // نسخة ثيم المتجر: /api/themes/copy/{storeId}/{copyId} ← stores/{storeId}/copies/{copyId}/theme.js
+  if (slug[0] === 'copy') {
+    const [, storeId, copyId] = slug
+    if (slug.length !== 3 || !/^[0-9a-f-]{36}$/i.test(storeId) || !/^c[a-z0-9]{10}$/.test(copyId)) {
+      return NextResponse.json({ error: 'Invalid theme copy' }, { status: 400 })
+    }
+    try {
+      const obj = await fetchKey(`stores/${storeId}/copies/${copyId}/theme.js`)
+      const code = await (obj.Body as any).transformToString()
+      // النسخة تتغيّر عند نشر تصميم أو «الرجوع» — كاش قصير مثل الثيمات
+      return new NextResponse(code, { headers: { 'Content-Type': 'text/javascript; charset=utf-8', 'Cache-Control': 'public, max-age=60, s-maxage=60, stale-while-revalidate=60' } })
+    } catch {
+      return NextResponse.json({ error: `Theme copy not found: ${copyId}` }, { status: 404 })
+    }
+  }
+
   // تطوير فقط: ثيم مبني محلياً (node scripts/bundle-themes.mjs --out=<dir>) بدل R2 — لتجربة ثيم قبل رفعه
   const localDir = process.env.NODE_ENV !== 'production' ? process.env.LOCAL_THEMES_DIR : undefined
   if (localDir) {

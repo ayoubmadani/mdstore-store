@@ -11,6 +11,7 @@ import CustomerTracker from '@/components/CustomerTracker'
 import MobilePaddingClamp from '@/components/theme/MobilePaddingClamp'
 import { useStore } from '@/Hook/store-provider'
 import { withOptionImages } from '@/lib/variant-image'
+import { themeKey } from '@/components/theme/themeKey'
 
 const API_URL = process.env.NEXT_PUBLIC_API_URL || 'http://localhost:7000'
 
@@ -92,7 +93,7 @@ export default function ProductClient({
     quantity: 1, typeLivraison: 'home' as 'home' | 'office',
   })
 
-  const slug     = contextThemeSlug || store?.theme?.slug || 'default'
+  const slug     = contextThemeSlug || themeKey(store)
   const bundleUrl = `/api/themes/${slug}`
 
   /* ── Init ── */
