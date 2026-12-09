@@ -12,8 +12,6 @@ import Cart from '../_routes/cart'
 import StaticPage from '../_routes/static-page'
 import Success from '../_routes/success'
 import Successfully from '../_routes/successfully'
-import { getStoreForRequest } from '@/lib/store-request'
-import CodeThemePage, { codeThemeMetadata, isCodeThemeStore } from '@/code-theme/CodeThemePage'
 
 export const dynamic = 'force-dynamic'
 
@@ -23,8 +21,6 @@ type Props = { params: Promise<{ domain: string; path?: string[] }>; searchParam
 export async function generateMetadata(props: Props): Promise<Metadata> {
   const { domain, path } = await props.params
   const r = resolveStoreRoute(path)
-  // ثيم بالكود: خريطة روابطه هي التي تقرّر (رابط التأكيد يبقى لنا)
-  if (r.kind !== 'confirm' && await isCodeThemeStore(await getStoreForRequest(domain))) return codeThemeMetadata(domain, path, await props.searchParams)
   switch (r.kind) {
     case 'home': return homeMetadata({ searchParams: props.searchParams as any })
     case 'product': return productMetadata({ params: Promise.resolve({ domain, id: r.id }) })
@@ -38,7 +34,6 @@ export async function generateMetadata(props: Props): Promise<Metadata> {
 export default async function StoreRoutePage(props: Props) {
   const { domain, path } = await props.params
   const r = resolveStoreRoute(path)
-  if (r.kind !== 'confirm' && await isCodeThemeStore(await getStoreForRequest(domain))) return <CodeThemePage domain={domain} path={path} searchParams={await props.searchParams} />
   switch (r.kind) {
     case 'home': return <Home params={Promise.resolve({ domain })} searchParams={props.searchParams as any} />
     case 'product': return <Product params={Promise.resolve({ domain, id: r.id })} />

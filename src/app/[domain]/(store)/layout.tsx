@@ -15,7 +15,6 @@ import DedicatedPageSwitch from '@/components/builderPages/DedicatedPageSwitch'
 import { BARE_CSS, cartOff } from '@/components/builderPages/themeBare'
 import type { Metadata } from 'next'
 import { themeKey } from '@/components/theme/themeKey'
-import { isCodeThemeStore } from '@/code-theme/CodeThemePage'
 
 
 interface LayoutProps {
@@ -149,12 +148,9 @@ export default async function DomainLayout({ children, params }: LayoutProps) {
       <div dir={dir}>
         <CustomerTracker pixels={store.pixels ?? []} />
         <GaAutoEvents />
-        {/* ثيم بالكود: الصفحة ترسم كل شيء (Layout الثيم يأتي من theme-runner) — لا غلاف ثيم هنا */}
-        {(await isCodeThemeStore(store)) ? children : (
-          <ThemeRunner bundleUrl={bundleUrl} exportName="default" themeProps={{ store, domain }}>
-            {children}
-          </ThemeRunner>
-        )}
+        <ThemeRunner bundleUrl={bundleUrl} exportName="default" themeProps={{ store, domain }}>
+          {children}
+        </ThemeRunner>
         {store.demoExpiresAt && <DemoNotice language={language} />}
       </div>
     </StoreProvider>
