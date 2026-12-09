@@ -2,6 +2,8 @@ import { NextResponse } from 'next/server';
 import { SITE_URL, SITE_HOST } from '@/lib/seo';
 import type { NextRequest } from 'next/server';
 import { isStrayFile } from '@/lib/stray-file';
+import { CODE_THEME_CSP, hostUsesCodeTheme } from '@/code-theme/csp';
+import { PREVIEW_COOKIE, PREVIEW_HEADER, PREVIEW_MAX_AGE, PREVIEW_PARAM, previewParam, validVid } from '@/code-theme/preview';
 import { SITE_LOCALE_HEADER, isSiteLocale, localePath, splitLocale } from '@/lib/site-locale';
 
 const SUPPORTED_LOCALES = ['ar', 'en', 'fr'];
@@ -39,13 +41,37 @@ function domainSegment(path: string): string | null {
 // معاينة صفحة بعينها في اختبار A/B: ?ab=1 أو ?ab=2 … (للتاجر؛ لا تُحتسب في الإحصائيات)
 function withAbPreview(req: NextRequest) {
   const ab = req.nextUrl.searchParams.get('ab');
-  if (!ab || !/^[1-3]$/.test(ab)) return undefined;
+  const vid = codePreviewVid(req);
+  const abOk = !!ab && /^[1-3]$/.test(ab);
+  // ترويسة المعاينة تأتي من الكوكي فقط — نحذف أي قيمة أرسلها الزائر بنفسه
+  if (!abOk && !vid && !req.headers.has(PREVIEW_HEADER)) return undefined;
   const headers = new Headers(req.headers);
-  headers.set('x-ab-preview', ab);
+  headers.delete(PREVIEW_HEADER);
+  if (abOk) headers.set('x-ab-preview', ab!);
+  if (vid) headers.set(PREVIEW_HEADER, vid);
   return { request: { headers } };
 }
 
-export function middleware(req: NextRequest) {
+/** معاينة «ثيم بالكود» (كوكي ضبطه رابط ?__code_preview) */
+function codePreviewVid(req: NextRequest): string | null {
+  const v = req.cookies.get(PREVIEW_COOKIE)?.value;
+  return validVid(v) ? v : null;
+}
+
+/** ?__code_preview=<vid|off> ← نضبط/نحذف الكوكي ونرجع لنفس الرابط بدونه */
+function codePreviewRedirect(req: NextRequest): NextResponse | null {
+  const p = previewParam(req.nextUrl.searchParams.get(PREVIEW_PARAM));
+  if (!p) return null;
+  const to = req.nextUrl.clone();
+  to.searchParams.delete(PREVIEW_PARAM);
+  const res = NextResponse.redirect(to, 307);
+  res.headers.set('Cache-Control', 'no-store');
+  if ('set' in p) res.cookies.set(PREVIEW_COOKIE, p.set, { path: '/', httpOnly: true, sameSite: 'lax', secure: req.nextUrl.protocol === 'https:', maxAge: PREVIEW_MAX_AGE });
+  else res.cookies.delete(PREVIEW_COOKIE);
+  return res;
+}
+
+export async function middleware(req: NextRequest) {
   const url = req.nextUrl;
   const path = url.pathname;
   const hostname = req.headers.get('host')?.toLowerCase() || '';
@@ -67,6 +93,12 @@ export function middleware(req: NextRequest) {
   // 1.1 ملف غير موجود في الجذر (/meta.json من زاحف فيسبوك…) → 404 فوراً بدل رندر متجر وهمي
   if (isStrayFile(path)) {
     return new NextResponse(null, { status: 404 });
+  }
+
+  // معاينة ثيم بالكود: الرابط يضبط الكوكي ثم يرجع نظيفاً (لا يُفهرس ولا يُشارك برابط فيه المعرّف)
+  if (!path.startsWith('/_next') && !path.startsWith('/api')) {
+    const pr = codePreviewRedirect(req);
+    if (pr) return pr;
   }
 
   // محلياً: مسار يبدأ بدومين → نتذكّره للروابط التالية
@@ -175,7 +207,12 @@ export function middleware(req: NextRequest) {
 
   // 7. التوجيه الداخلي (Rewrite)
   url.pathname = `/${storeIdentifier}${path}`;
-  return NextResponse.rewrite(url, withAbPreview(req));
+  const res = NextResponse.rewrite(url, withAbPreview(req));
+  // ثيم بالكود: CSP يمنع كوده في المتصفح من الاتصال بغير API المتجر والبكسلات (المتاجر الأخرى بلا تغيير)
+  const previewing = !!codePreviewVid(req);
+  if (previewing || await hostUsesCodeTheme(storeIdentifier)) res.headers.set('Content-Security-Policy', CODE_THEME_CSP);
+  if (previewing) { res.headers.set('X-Robots-Tag', 'noindex, nofollow'); res.headers.set('Cache-Control', 'private, no-store'); }
+  return res;
 }
 
 // 8. إضافة matcher استباقي لتصفية الطلبات قبل دخول الميدلوير اصلاً

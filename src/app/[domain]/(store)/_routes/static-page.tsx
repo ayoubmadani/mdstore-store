@@ -28,11 +28,11 @@ function StoreInactive({ store }: { store: any }) {
   )
 }
 
-export default function DynamicPage() {
+export default function DynamicPage({ page }: { page?: string }) {
   const params = useParams()
   const { store, theme: slug } = useStore()
 
-  const pageSlug  = (params?.page as string) || ''
+  const pageSlug  = page ?? ((params?.page as string) || '')
   const bundleUrl = `/api/themes/${slug}`
   const domain   = (params?.domain as string) || ''
 

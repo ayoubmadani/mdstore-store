@@ -7,7 +7,7 @@ import axios from 'axios';
 import ThemeRunner from '@/components/ThemeRunner';
 import { StoreProvider } from '@/Hook/store-provider';
 import { getProduct, getStoreByDomain } from '@/lib/api';
-import ProductClient from '@/app/[domain]/(store)/product/[id]/ProductClient';
+import ProductClient from '@/app/[domain]/(store)/_routes/ProductClient';
 import { BARE_CSS, buttonAccent, capMediaQueries, cartOff, LANDING_CTX_KEY, landingContextFromOrder, withPageAttribution } from './themeBare';
 import { themeKey } from '@/components/theme/themeKey'
 

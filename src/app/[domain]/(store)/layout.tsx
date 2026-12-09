@@ -3,7 +3,7 @@ import { notFound } from 'next/navigation'
 import { cookies, headers } from 'next/headers'
 import { getBuilderPageById, resolveSplitTest, getProduct } from '@/lib/api'
 import { getStoreForRequest as getStoreCached } from '@/lib/store-request'
-import ProductClient from './product/[id]/ProductClient'
+import ProductClient from './_routes/ProductClient'
 import { StoreProvider } from '@/Hook/store-provider'
 import CustomerTracker from '@/components/CustomerTracker'
 import GaAutoEvents from '@/components/GaAutoEvents'
@@ -15,6 +15,7 @@ import DedicatedPageSwitch from '@/components/builderPages/DedicatedPageSwitch'
 import { BARE_CSS, cartOff } from '@/components/builderPages/themeBare'
 import type { Metadata } from 'next'
 import { themeKey } from '@/components/theme/themeKey'
+import { isCodeThemeStore } from '@/code-theme/CodeThemePage'
 
 
 interface LayoutProps {
@@ -148,9 +149,12 @@ export default async function DomainLayout({ children, params }: LayoutProps) {
       <div dir={dir}>
         <CustomerTracker pixels={store.pixels ?? []} />
         <GaAutoEvents />
-        <ThemeRunner bundleUrl={bundleUrl} exportName="default" themeProps={{ store, domain }}>
-          {children}
-        </ThemeRunner>
+        {/* ثيم بالكود: الصفحة ترسم كل شيء (Layout الثيم يأتي من theme-runner) — لا غلاف ثيم هنا */}
+        {(await isCodeThemeStore(store)) ? children : (
+          <ThemeRunner bundleUrl={bundleUrl} exportName="default" themeProps={{ store, domain }}>
+            {children}
+          </ThemeRunner>
+        )}
         {store.demoExpiresAt && <DemoNotice language={language} />}
       </div>
     </StoreProvider>

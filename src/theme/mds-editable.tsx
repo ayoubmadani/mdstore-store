@@ -23,6 +23,7 @@ import { templateText } from '@/components/theme/templateText'; // نصوص ال
 import MarqueeTrack from '@/components/builderPages/MarqueeTrack'; // نفس حركة نص صفحة الهبوط — مدمجة داخل الثيم
 import { marqueeOf, marqueeRepeat } from '@/components/builderPages/marquee';
 import { useOrderConfirm } from '@/components/confirm/useOrderConfirm'; // تأكيد الطلب من رسالة SMS — مدمج داخل الثيم
+import { routeOfPathname, type StoreRoute } from '@/lib/store-route'; // نفس توجيه المتجر — مدمج داخل الثيم
 const __k: any = __bk;
 
 
@@ -187,6 +188,7 @@ const siteOf = (store: any) => {
     header: s.header?.type === 'header' ? s.header : DEFAULT_SITE.header,
     footer: s.footer?.type === 'footer' ? s.footer : DEFAULT_SITE.footer,
     pages: s.pages?.home && Array.isArray(s.pages.home.children) ? s.pages : DEFAULT_SITE.pages,
+    homePage: typeof s.homePage === 'string' ? s.homePage : undefined, // الرئيسية = صفحة يختارها التاجر
   };
 };
 // روابط التاجر (القائمة/الفوتر): اسم + رابط آمن، وإلا الروابط الافتراضية
@@ -196,15 +198,24 @@ const merchantLinks = (list: any, fallback: { h: string; l: string }[], lang?: L
     .slice(0, 8).map((x: any) => ({ h: String(x.href), l: lang ? templateText(String(x.label).trim(), lang) : String(x.label).trim() }));
   return out.length ? out : fallback;
 };
-// الصفحة الحالية من المسار (لإخفاء الشريط/الفوتر في صفحة بعينها)
-// صفحات المتجر الثابتة ← مفتاحها في site.pages (المقطع الأول بعد بادئة الدومين المحلية)
-const PAGE_ROUTES: Record<string, string> = { product: 'product', cart: 'cart', success: 'success', successfully: 'success', bundle: 'bundle', confirm: 'confirm', contact: 'contact', privacy: 'privacy', terms: 'terms', cookies: 'cookies' };
-const pageOfPath = (site: any, path: string) => {
-  const parts = String(path || '/').split('/').filter(Boolean);
-  const first = parts.find((x) => !x.includes('.')); // محلياً: /<domain>/cart
-  if (first && PAGE_ROUTES[first]) return PAGE_ROUTES[first];
-  const last = parts[parts.length - 1];
-  return last && site?.pages?.[last] && last !== 'home' ? last : 'home';
+// الصفحة الحالية ← مفتاحها في site.pages. المسار يُقرأ بنفس قاعدة المتجر (routeOfPathname).
+// الرئيسية = site.homePage (صفحة يختارها التاجر) وإلا home.
+const PAGE_ROUTES: Record<string, string> = { contact: 'contact', privacy: 'privacy', terms: 'terms', cookies: 'cookies' };
+const homeKey = (site: any): string => {
+  const h = String(site?.homePage || '');
+  return h && h !== 'home' && !PAGE_ROUTES[h] && site?.pages?.[h] ? h : 'home';
+};
+const pageKeyOf = (site: any, route: StoreRoute): string => {
+  switch (route.kind) {
+    case 'home': return homeKey(site);
+    case 'product': return 'product';
+    case 'cart': return 'cart';
+    case 'success': case 'successfully': return 'success';
+    case 'bundle': return 'bundle';
+    case 'confirm': return 'confirm';
+    case 'page': return PAGE_ROUTES[route.slug] ?? (route.slug !== 'home' && site?.pages?.[route.slug] ? route.slug : 'home');
+    default: return 'home';
+  }
 };
 // الجزء الثابت لصفحة (productMain, cartMain …) — أو حاوية فيها واحد
 const CORE_RE = /^(\w+Main|orderSummary|contactForm)$/;
@@ -1262,11 +1273,12 @@ export default function Main({ store, children, domain }: any) {
   const fs = Number(tk.fontSize) >= 13 && Number(tk.fontSize) <= 20 ? `${Number(tk.fontSize)}px` : '';
   const hw = ['600', '700', '800'].includes(String(tk.headingWeight)) ? String(tk.headingWeight) : '';
   // صفحة بإعداد «إخفاء الشريط العلوي/الفوتر في هذه الصفحة» (صفحات الحملات مثلاً)
-  const pageKey = pageOfPath(site, pathname);
+  const route = routeOfPathname(pathname);
+  const pageKey = pageKeyOf(site, route);
   const pg = (site.pages as any)[pageKey] || {};
   // أقسام التاجر حول الجزء الثابت في صفحات المتجر (السلة، الشكر، المنتج…): ما قبله فوق المحتوى وما بعده تحته.
-  // الرئيسية ترسم شجرتها بنفسها (Home)
-  const pageTree: Sec[] = pageKey !== 'home' && Array.isArray(pg.children) ? pg.children : [];
+  // الرئيسية (أياً كانت صفحتها) يرسمها Home بنفسه
+  const pageTree: Sec[] = route.kind !== 'home' && pageKey !== 'home' && Array.isArray(pg.children) ? pg.children : [];
   const pageCtx: HomeCtx = { store, t: T[getLang(store)], isRTL, products: Array.isArray(store?.products) ? store.products : [], cats: [], activeCategory: null, search: null, pg: 1, countPage: 1, aside: true, coreSlot: children };
   const hideHeader = !!pg.hideHeader;
   const hideFooter = !!pg.hideFooter;
@@ -2359,7 +2371,8 @@ export function Home({ store, page }: any) {
     store, t, isRTL: lang === 'ar', products, cats: store.categories || [], activeCategory, search, pg,
     countPage: Math.ceil((store.count || products.length) / 48),
   };
-  const tree: Sec[] = siteOf(store).pages.home.children;
+  const site = siteOf(store);
+  const tree: Sec[] = (site.pages as any)[homeKey(site)]?.children || site.pages.home.children; // الرئيسية = الصفحة التي اختارها التاجر
 
   // بحث/تصنيف/صفحة 2+: التصنيفات (بلا بحث) ثم النتائج فقط، بشكل عنصر المنتجات الرئيسي
   if (search || activeCategory || pg > 1) {
